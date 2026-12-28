@@ -436,7 +436,7 @@ const lensViewer = (() => {
         if(!side&&!j)g.moveTo(cx+(x+m.dx)*k,y);else g.lineTo(cx+(x+m.dx)*k,y);
       }
       g.closePath();g.fillStyle='#c9e1dd';g.fill();g.strokeStyle='#426c70';g.stroke();
-      notes.push(name+' · '+slots[name].label+' · Centro '+m.t.toFixed(2)+' mm · Borde máximo '+Math.max(...m.rim).toFixed(2)+' mm');
+      notes.push(name+' · '+slots[name].label+' · Centro '+formatNumber(m.t)+' mm · Borde máximo '+formatNumber(Math.max(...m.rim))+' mm');
     }
     el('profileText').textContent=notes.join('  |  ');
   }

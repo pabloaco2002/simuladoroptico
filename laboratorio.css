@@ -81,7 +81,6 @@
 .pad-btn,
 .sidebar-toggle-btn,
 .mobile-close-controls-btn,
-.fronto-guide-toggle-btn,
 .fronto-step-btn,
 .target-btn,
 .fronto-mode-btn,
@@ -998,16 +997,10 @@ canvas#eyeCanvas {
   border: var(--rule-hair) solid var(--color-rule);
 }
 
-.status-miope {
-  background: var(--color-m1-soft);
-  color: var(--color-m1);
-  border-color: var(--color-m1);
-}
-
-.status-hiper {
-  background: var(--color-m2-soft);
-  color: var(--color-m2);
-  border-color: var(--color-m2);
+.status-ametrope {
+  background: var(--color-paper-2);
+  color: var(--color-ink);
+  border-color: var(--color-rule-2);
 }
 
 .status-emetrope {
@@ -1212,35 +1205,6 @@ canvas#eyeCanvas {
   gap: var(--space-xs);
 }
 
-.fronto-guide-toggle-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  min-height: 36px;
-  padding: 0 var(--space-sm);
-  border: var(--rule-hair) solid var(--color-rule-2);
-  border-radius: var(--radius-input);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-size: var(--text-xs);
-  transition: background-color var(--dur-micro) var(--ease-out);
-}
-
-#frontoGuideArrow {
-  display: inline-flex;
-  transition: transform var(--dur-micro) var(--ease-out);
-}
-
-.fronto-guide-toggle-btn.active {
-  background: var(--color-paper-3);
-  border-color: var(--color-cool);
-  color: var(--color-cool);
-}
-
-.fronto-guide-toggle-btn.active #frontoGuideArrow {
-  transform: rotate(180deg);
-}
-
 .fronto-step-bar {
   display: flex;
   gap: var(--space-2xs);
@@ -1299,27 +1263,21 @@ canvas#eyeCanvas {
   line-height: 1.5;
 }
 
-.fronto-step-drawer.collapsed {
+/* En la demostración la instrucción ya se lee junto al ocular. */
+body[data-fronto-mode="demo"] .fronto-step-drawer {
   display: none;
 }
 
-.demo-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  flex-wrap: wrap;
-  font-size: var(--text-xs);
-  color: var(--color-ink-2);
-}
-
-.demo-actions label {
+.focus-assist {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
   cursor: pointer;
 }
 
-.demo-actions input {
+.focus-assist input {
   accent-color: var(--color-accent);
 }
 
@@ -1672,6 +1630,7 @@ canvas#eyeCanvas {
 }
 
 .fronto-controls-head {
+  max-width: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2227,7 +2186,7 @@ body[data-fronto-mode="guided"] #view-lensometer #requestHint {
   display: inline-flex;
 }
 
-body:is([data-fronto-mode="blind"], [data-fronto-mode="guided"]) #view-lensometer :is(.demo-actions, .fronto-tutorial-right, .demo-only),
+body:is([data-fronto-mode="blind"], [data-fronto-mode="guided"]) #view-lensometer :is(.fronto-tutorial-right, .demo-only),
 body[data-fronto-mode="blind"] #frontoTutorialHeaderElem {
   display: none;
 }
@@ -2235,7 +2194,7 @@ body[data-fronto-mode="blind"] #frontoTutorialHeaderElem {
 body:is(
   [data-active-tab="quiz"],
   [data-active-tab="lensometer"]:is([data-fronto-mode="blind"], [data-fronto-mode="guided"])
-) :is(#mainSidebar, #sidebarToggleBtn, #mobileFloatingGradBtn, .lens-toggle) {
+) :is(#mainSidebar, #sidebarToggleBtn, #mobileFloatingGradBtn) {
   display: none !important;
 }
 
@@ -2246,6 +2205,200 @@ body:is(
   ) .main-container {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Zona focal ampliada */
+.focal-zoom {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.focal-zoom figcaption {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.focal-zoom canvas {
+  display: block;
+  width: 100%;
+  height: 104px;
+  background: var(--color-bench);
+  border-radius: var(--radius-input);
+}
+
+/* Recorrido de estudio */
+.study-path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+}
+
+.path-count {
+  color: var(--color-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.path-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-path button {
+  min-height: 32px;
+  padding: 0 var(--space-xs);
+  border: var(--rule-hair) solid transparent;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--color-ink-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.study-path .path-step[aria-current] {
+  border-color: var(--color-rule-2);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.study-path .path-step.done > span:first-child {
+  color: var(--color-ok);
+}
+
+.study-path .path-next {
+  margin-left: auto;
+  border-color: var(--color-accent);
+  color: var(--color-accent-soft-ink);
+}
+
+.path-next-name {
+  display: none;
+}
+
+.study-path .path-reset {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+
+@media (hover: hover) {
+  .study-path button:hover {
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+  }
+}
+
+/* Ejercicios por módulo */
+.exercise {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+#exerciseCross {
+  margin-top: var(--space-md);
+}
+
+.exercise-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.exercise-count {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
+}
+
+.exercise-count.done {
+  color: var(--color-ok);
+  font-weight: 600;
+}
+
+.exercise-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.exercise-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.exercise-field {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.exercise-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.exercise-input input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-xs);
+  border: var(--rule-hair) solid var(--color-muted);
+  border-radius: var(--radius-input);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-outlier);
+  font-size: var(--text-md);
+}
+
+.exercise-input input[aria-invalid="true"] {
+  border: var(--rule-bar) solid var(--color-bad);
+}
+
+.exercise-feedback:empty {
+  display: none;
+}
+
+.exercise-feedback[data-result="correct"] {
+  color: var(--color-ok);
+}
+
+.exercise-feedback[data-result="wrong"] {
+  color: var(--color-bad);
+}
+
+.exam-feedback {
+  margin: 0;
+  padding-left: var(--space-md);
+}
+
+.round-topics {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.round-topics li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 /* Tab 4: Autoevaluación */
@@ -2669,8 +2822,7 @@ body:is(
   .drum-fine-btn,
   .pad-btn,
   .lens-toggle,
-  .fronto-guide-toggle-btn,
-  .fronto-step-btn,
+    .fronto-step-btn,
   .target-btn,
   .fronto-mode-btn,
   .fronto-pill-btn,
@@ -2795,5 +2947,250 @@ body:is(
     content: attr(data-label);
     color: var(--color-muted);
     font-weight: 500;
+  }
+}
+
+/* Celular y tablet: la graduación se ajusta en una hoja inferior, con el dibujo a la vista */
+@media (max-width: 64rem) {
+  .sidebar.mobile-expanded .sidebar-content {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: var(--z-modal);
+    max-height: 50dvh;
+    margin: 0;
+    padding: var(--space-sm) var(--gutter) 0;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border-top: var(--rule-hair) solid var(--color-rule-2);
+    box-shadow: var(--shadow-float);
+  }
+
+  .sheet-open .main-nav-tabs {
+    position: static;
+  }
+
+  .sheet-open .main-container {
+    padding-bottom: 52dvh;
+  }
+
+  .sheet-open :is(.canvas-container, .cross-dial-well, .fronto-eyepiece-housing) {
+    scroll-margin-top: var(--space-xs);
+  }
+
+  .sidebar.mobile-expanded :is(.axis-dial-wrapper, h2.control-heading) {
+    display: none;
+  }
+
+  .sidebar.mobile-expanded .mobile-close-controls-btn {
+    position: sticky;
+    bottom: 0;
+    flex-shrink: 0;
+    margin-bottom: var(--space-xs);
+  }
+}
+
+@media (max-width: 40rem) {
+  .module-intro p,
+  .path-steps {
+    display: none;
+  }
+
+  .path-next-name {
+    display: inline;
+  }
+
+  .study-path button {
+    min-height: 44px;
+  }
+
+  .fronto-tutorial-header {
+    padding: var(--space-xs);
+  }
+
+  .fronto-audio-btn,
+  .fronto-fs-btn {
+    min-width: 44px;
+    padding: 0 var(--space-xs);
+  }
+
+  /* El nombre del botón sigue disponible para lectores de pantalla. */
+  #frontoAudioTxt,
+  #frontoFsTxt {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .viewport-header .view-subtabs {
+    width: 100%;
+  }
+
+  .viewport-header .view-subtab {
+    flex: 1;
+    padding: 0 var(--space-2xs);
+  }
+}
+
+/* Ojo en 3D */
+.eye-stage {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.eye-stage .canvas-container {
+  height: clamp(340px, 58dvh, 580px);
+  background: radial-gradient(ellipse at 58% 48%, oklch(27% 0.045 235), oklch(13% 0.022 250) 72%);
+}
+
+.eye-stage[data-mode="3d"] #eyeCanvas,
+.eye-stage[data-mode="2d"] .eye3d {
+  visibility: hidden;
+}
+
+/* La vista del paciente se comparte entre el modelo 3D y el corte. */
+.eye-stage[data-mode="2d"] .eye3d-view {
+  visibility: visible;
+}
+
+.eye-stage[data-mode="2d"] .eye3d-only {
+  display: none;
+}
+
+.eye3d,
+.eye3d-leaders,
+.eye3d-labels,
+#eye3dCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#eye3dCanvas {
+  display: block;
+  cursor: grab;
+  /* El gesto vertical sigue desplazando la página en el celular. */
+  touch-action: pan-y;
+}
+
+#eye3dCanvas:active {
+  cursor: grabbing;
+}
+
+#eye3dCanvas:focus-visible {
+  outline-color: var(--color-bench-focus);
+  outline-offset: -3px;
+}
+
+.eye3d-leaders,
+.eye3d-labels {
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.eye3d-leaders line {
+  stroke: var(--color-bench-muted);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+
+.eye3d-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-input);
+  background: oklch(16% 0.02 248 / 0.86);
+  color: var(--color-bench-ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:is(.eye3d-tag--f1, .eye3d-tag--m1) { color: var(--color-m1-bright); }
+:is(.eye3d-tag--f2, .eye3d-tag--m2) { color: var(--color-m2-bright); }
+.eye3d-tag--cmd { color: var(--color-cmd-bright); }
+
+.eye3d-view {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
+  color: var(--color-bench-ink);
+  font-size: var(--text-xs);
+}
+
+.eye3d-inset {
+  width: clamp(92px, 17cqw, 168px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: var(--rule-bar) solid var(--color-bench-rule-2);
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.canvas-container {
+  container-type: inline-size;
+}
+
+.eye3d-inset:focus-visible {
+  outline-color: var(--color-bench-focus);
+}
+
+.eye3d-bar,
+.eye3d-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+}
+
+.eye3d-bar {
+  justify-content: space-between;
+}
+
+.eye3d-tools [aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-paper-3);
+}
+
+.eye3d-note {
+  font-size: var(--text-xs);
+  color: var(--color-ink-2);
+}
+
+.eye-stage:fullscreen {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  padding: var(--space-sm);
+  background: var(--color-paper);
+}
+
+.eye-stage:fullscreen .canvas-container {
+  height: 100%;
+}
+
+@media (max-width: 40rem) {
+  .eye-stage .canvas-container {
+    height: clamp(260px, 36dvh, 340px);
+  }
+
+  /* En el celular el corte ocupa todo el ancho y no deja lugar para el recuadro. */
+  .eye-stage[data-mode="2d"] .eye3d-view {
+    display: none;
+  }
+
+  /* Arriba a la izquierda queda libre: el haz entra a media altura y el ojo está a la derecha. */
+  .eye3d-view {
+    right: auto;
+    left: var(--space-xs);
+    top: var(--space-xs);
+    max-width: 6.5rem;
+    justify-items: start;
+    line-height: 1.2;
   }
 }

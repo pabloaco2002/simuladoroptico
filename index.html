@@ -35,10 +35,6 @@
           </span>
           <span id="sidebarToggleText">Ocultar panel</span>
         </button>
-        <label class="lens-toggle" title="Aplica la lente correctora de la receta delante del ojo">
-          <input type="checkbox" id="correctiveLensCheck">
-          <span>Lente correctora</span>
-        </label>
       </div>
     </div>
   </header>
@@ -48,7 +44,7 @@
       <button type="button" class="mobile-sidebar-toggle" id="mobileSidebarToggle" onclick="toggleMobileSidebar()" aria-expanded="false">
         <span class="m-toggle-title">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="11" cy="18" r="1.5" fill="currentColor"/></svg>
-          <strong id="mobileToggleLabel">Graduación: -2.50 esf · -1.75 cil × 45°</strong>
+          <strong id="mobileToggleLabel"></strong>
         </span>
         <span class="m-toggle-indicator" id="mobileSidebarIndicator">Abrir</span>
       </button>
@@ -113,7 +109,7 @@
               </div>
 
               <div class="axis-dial-wrapper">
-                <canvas id="axisDial" class="axis-canvas" width="140" height="140" aria-label="Transportador circular de eje TABO"></canvas>
+                <canvas id="axisDial" class="axis-canvas" width="140" height="140" tabindex="0" role="slider" aria-valuemin="1" aria-valuemax="180" aria-label="Transportador de eje TABO"></canvas>
                 <div class="axis-info">
                   <span>Meridiano 1: <strong id="m1AxisTxt" class="axis-m1">45°</strong></span>
                   <span>Meridiano 2: <strong id="m2AxisTxt" class="axis-m2">135°</strong></span>
@@ -125,7 +121,7 @@
 
         <button type="button" class="mobile-close-controls-btn step-btn--primary" onclick="closeMobileSidebarAndShowGraph()">
           <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>Volver al trazado</span>
+          <span>Listo</span>
         </button>
       </div>
     </aside>
@@ -145,20 +141,54 @@
         </nav>
       </div>
 
+      <div class="study-path" id="studyPath" role="group" aria-label="Recorrido de estudio"></div>
+
       <!-- Pestaña 1: Rayos y ojo -->
       <div class="tab-view active" id="view-eye">
         <section class="viewport-panel" aria-labelledby="rayTracingHeading">
           <div class="viewport-header">
             <h3 id="rayTracingHeading">Trazado de rayos</h3>
+            <label class="lens-toggle" title="Aplica la lente correctora de la receta delante del ojo">
+              <input type="checkbox" id="correctiveLensCheck">
+              <span>Lente correctora</span>
+            </label>
             <div class="view-subtabs" role="group" aria-label="Vista de meridianos">
               <button type="button" class="view-subtab active" id="tabCombined" aria-pressed="true" onclick="setViewMode('combined')">Conoide</button>
-              <button type="button" class="view-subtab" id="tabM1" aria-pressed="false" onclick="setViewMode('m1')">Eje M1</button>
-              <button type="button" class="view-subtab" id="tabM2" aria-pressed="false" onclick="setViewMode('m2')">Eje M2</button>
+              <button type="button" class="view-subtab" id="tabM1" aria-pressed="false" onclick="setViewMode('m1')">Meridiano 1</button>
+              <button type="button" class="view-subtab" id="tabM2" aria-pressed="false" onclick="setViewMode('m2')">Meridiano 2</button>
             </div>
           </div>
 
-          <div class="canvas-container">
-            <canvas id="eyeCanvas" role="img" aria-label="Trazado de rayos del caso actual"></canvas>
+          <div class="eye-stage" id="eyeStage" data-mode="3d">
+            <div class="canvas-container">
+              <canvas id="eyeCanvas" role="img" aria-label="Trazado de rayos del caso actual"></canvas>
+              <div class="eye3d" id="eye3dBox">
+                <canvas id="eye3dCanvas" tabindex="0" role="application" aria-label="Modelo 3D del ojo"></canvas>
+                <svg class="eye3d-leaders" id="eye3dLeaders" aria-hidden="true"></svg>
+                <div class="eye3d-labels" id="eye3dLabels" aria-hidden="true"></div>
+                <div class="eye3d-view">
+                  <button type="button" class="eye3d-inset" id="eye3dInset" onclick="eye3d.toggleChart()" aria-label="Lo que ve el ojo: cartilla de letras. Cambiar a reloj astigmático" title="Cambiar entre letras y reloj astigmático"></button>
+                  <span>Lo que ve, sin acomodar</span>
+                </div>
+              </div>
+            </div>
+            <div class="eye3d-bar">
+              <div class="view-subtabs" role="group" aria-label="Tipo de dibujo">
+                <button type="button" class="view-subtab active" id="eyeMode3d" aria-pressed="true" onclick="eye3d.setMode(true)">3D</button>
+                <button type="button" class="view-subtab" id="eyeMode2d" aria-pressed="false" onclick="eye3d.setMode(false)">Corte 2D</button>
+              </div>
+              <div class="eye3d-tools">
+                <button type="button" class="step-btn step-btn--sm eye3d-only" onclick="eye3d.setView('side')">Perfil</button>
+                <button type="button" class="step-btn step-btn--sm eye3d-only" onclick="eye3d.setView('front')">Frente</button>
+                <button type="button" class="step-btn step-btn--sm eye3d-only" onclick="eye3d.setView('retina')">Retina</button>
+                <button type="button" class="step-btn step-btn--sm eye3d-only" aria-label="Alejar" onclick="eye3d.zoom(1/1.2)">−</button>
+                <button type="button" class="step-btn step-btn--sm eye3d-only" aria-label="Acercar" onclick="eye3d.zoom(1.2)">+</button>
+                <button type="button" class="step-btn step-btn--sm eye3d-only" id="eyeTags" aria-pressed="true" onclick="eye3d.toggleLabels()">Rótulos</button>
+                <button type="button" class="step-btn step-btn--sm" id="eyePlay" aria-pressed="true" onclick="eye3d.togglePlay()">Movimiento</button>
+                <button type="button" class="step-btn step-btn--sm" onclick="eye3d.toggleFullscreen()">Pantalla completa</button>
+              </div>
+            </div>
+            <p class="eye3d-note" id="eye3dMessage" role="status">Arrastrá para girar el modelo. Las distancias focales están exageradas para que se distingan.</p>
           </div>
 
           <div id="lensReading" class="lens-reading" aria-live="polite" hidden>
@@ -175,6 +205,10 @@
           </div>
 
           <p class="eye-reading" id="eyeReading"></p>
+          <figure class="focal-zoom">
+            <figcaption>Zona de la retina ampliada, en dioptrías</figcaption>
+            <canvas id="focalCanvas" role="img" aria-label="Posición de los focos respecto de la retina"></canvas>
+          </figure>
           <div class="plot-caption">
             <span><b class="key-m1"></b>Meridiano 1</span>
             <span><b class="key-m2"></b>Meridiano 2</span>
@@ -242,7 +276,7 @@
 
         <div class="top-diagnostics">
           <div class="diag-panel">
-            <div class="diag-label">Interpretación sin corrección</div>
+            <div class="diag-label">Diagnóstico del ojo sin corregir</div>
             <div class="diag-title">
               <span id="diagTitle">Astigmatismo miópico compuesto</span>
               <span class="diag-badge" id="diagFormula">-2.50 () -1.75 a 45°</span>
@@ -299,28 +333,29 @@
             <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
             ¿Qué ocurre dentro de las estructuras oculares?
           </h3>
-          <p id="clinicalDetailedText">Lectura de la graduación sin corrección</p>
+          <p id="clinicalDetailedText"></p>
           <ul class="clinical-list">
             <li id="bullet1">Meridiano 1: potencia y posición focal.</li>
             <li id="bullet2">Meridiano 2: potencia y posición focal.</li>
             <li id="bullet3">Intervalo de Sturm: separación óptica entre ambos focos.</li>
           </ul>
         </section>
+        <section class="exercise" id="exerciseEye" aria-labelledby="exerciseEyeTitle"></section>
       </div>
 
       <!-- Pestaña 2: Cruz óptica -->
       <div class="tab-view" id="view-cross">
         <div class="cross-container">
           <div class="cross-canvas-box">
-            <h3>Diagrama en Cruz Óptica</h3>
-            <p class="cross-subtitle">Representación ortogonal de potencias según la notación estándar internacional TABO.</p>
+            <h3>Diagrama en cruz óptica</h3>
+            <p class="cross-subtitle">Potencia de cada meridiano principal, con ángulos en notación TABO.</p>
             <div class="cross-dial-well">
               <canvas id="crossCanvas" class="cross-canvas" width="680" height="680" aria-label="Diagrama circular en cruz óptica TABO"></canvas>
             </div>
           </div>
 
           <div class="cross-explanation">
-            <h3>Desglose Oftálmico de la Cruz</h3>
+            <h3>Lectura de la cruz</h3>
             <div class="cross-steps-list">
               <div class="cross-step">
                 <strong>1. Meridiano de la esfera pura</strong>
@@ -347,6 +382,7 @@
             </div>
           </div>
         </div>
+        <section class="exercise" id="exerciseCross" aria-labelledby="exerciseCrossTitle"></section>
       </div>
 
       <!-- Pestaña 3: Frontofocómetro -->
@@ -354,34 +390,24 @@
         <div class="fronto-tutorial-header" id="frontoTutorialHeaderElem">
           <div class="fronto-tutorial-bar">
             <div class="fronto-tutorial-left">
-              <button type="button" class="fronto-guide-toggle-btn" id="frontoGuideToggleBtn" aria-expanded="false" aria-controls="frontoStepExplanation" onclick="toggleFrontoTutorialGuide()" title="Desplegar u ocultar la guía teórica paso a paso">
-                <span id="frontoGuideIcon" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-                </span>
-                <span>Guía tutorial</span>
-                <span id="frontoGuideArrow" aria-hidden="true">
-                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                </span>
-              </button>
-
               <div class="fronto-step-bar">
-                <button type="button" class="fronto-step-btn active" id="fstep1" onclick="setFrontoTutorialStep(1)" title="Preparar el ocular y comprobar el cero">
+                <button type="button" class="fronto-step-btn active" id="fstep1" onclick="goToFrontoStep(1)" title="Preparar el ocular y comprobar el cero">
                   <span class="step-num">1</span>
                   <span>Enfocar ocular</span>
                 </button>
-                <button type="button" class="fronto-step-btn" id="fstep2" onclick="setFrontoTutorialStep(2)" title="Paso 2: Centrar centro óptico de la lente">
+                <button type="button" class="fronto-step-btn" id="fstep2" onclick="goToFrontoStep(2)" title="Paso 2: Centrar centro óptico de la lente">
                   <span class="step-num">2</span>
                   <span>Centrar</span>
                 </button>
-                <button type="button" class="fronto-step-btn" id="fstep3" onclick="setFrontoTutorialStep(3)" title="Paso 3: Enfocar mira esférica (3 líneas finas)">
+                <button type="button" class="fronto-step-btn" id="fstep3" onclick="goToFrontoStep(3)" title="Paso 3: Enfocar mira esférica (3 líneas finas)">
                   <span class="step-num">3</span>
                   <span>Primer foco</span>
                 </button>
-                <button type="button" class="fronto-step-btn" id="fstep4" onclick="setFrontoTutorialStep(4)" title="Paso 4: Alinear eje (unir líneas partidas)">
+                <button type="button" class="fronto-step-btn" id="fstep4" onclick="goToFrontoStep(4)" title="Paso 4: Alinear eje (unir líneas partidas)">
                   <span class="step-num">4</span>
                   <span>Alinear eje</span>
                 </button>
-                <button type="button" class="fronto-step-btn" id="fstep5" onclick="setFrontoTutorialStep(5)" title="Paso 5: Enfocar mira cilíndrica">
+                <button type="button" class="fronto-step-btn" id="fstep5" onclick="goToFrontoStep(5)" title="Paso 5: Enfocar mira cilíndrica">
                   <span class="step-num">5</span>
                   <span>Segundo foco</span>
                 </button>
@@ -389,32 +415,19 @@
             </div>
 
             <div class="fronto-tutorial-right">
+              <label class="focus-assist"><input type="checkbox" id="focusAssist" onchange="drawFrontoCanvas()"> Realzar el foco</label>
               <button type="button" class="step-btn step-btn--primary step-btn--sm" id="demoPlay" onclick="autoRunFrontoDemo()" title="Simular la medición secuencial completa automáticamente">
                 Iniciar demostración
               </button>
             </div>
           </div>
 
-          <div class="demo-actions">
-            <button type="button" class="step-btn step-btn--sm" onclick="showFrontoStep()">Mostrar este paso</button>
-            <label><input type="checkbox" id="focusAssist" onchange="drawFrontoCanvas()"> Realzar el foco</label>
-          </div>
-
-          <div id="frontoStepExplanation" class="fronto-step-drawer collapsed"></div>
+          <div id="frontoStepExplanation" class="fronto-step-drawer"></div>
         </div>
 
         <div class="fronto-container" id="frontoContainerElem">
           <div class="fronto-header-toolbar">
             <div class="fronto-toolbar-group">
-              <div class="fronto-toolbar-pair">
-                <span class="toolbar-label">Modo</span>
-                <div class="fronto-mode-segmented">
-                  <button type="button" class="fronto-mode-btn active" id="btnModeUnmounted" onclick="setFrontoLensMode('unmounted')">Lente</button>
-                  <button type="button" class="fronto-mode-btn" id="btnModeOD" onclick="setFrontoLensMode('frame_od')">OD</button>
-                  <button type="button" class="fronto-mode-btn" id="btnModeOS" onclick="setFrontoLensMode('frame_os')">OI</button>
-                </div>
-              </div>
-
               <div class="fronto-toolbar-pair">
                 <span class="toolbar-label">Práctica</span>
                 <div class="fronto-pill-segmented">
@@ -444,15 +457,9 @@
           </div>
 
           <div class="fronto-view-box">
-            <div class="fronto-target-switch">
-              <button type="button" class="target-btn active" id="btnTargetCross3x2" onclick="setFrontoTargetType('cross_3x2')" title="Mira clásica Reichert / Marco: 3 líneas finas para esfera y 2 líneas gruesas para cilindro">Cruz 3 × 2</button>
-              <button type="button" class="target-btn" id="btnTargetCross3x3" onclick="setFrontoTargetType('cross_3x3')" title="Patrón didáctico: 3 finas × 3 gruesas">Cruz 3 × 3</button>
-              <button type="button" class="target-btn" id="btnTargetDots" onclick="setFrontoTargetType('dots')" title="Mira europea de corona de 16 puntos">Corona puntos</button>
-            </div>
-
             <div class="fronto-eyepiece-housing">
               <div class="fronto-ocular" id="frontoOcularElem" title="Arrastra la lente con el ratón o dedo para centrarla">
-                <canvas aria-label="Campo óptico con retícula, escala prismática y miras" id="frontoCanvas" class="fronto-canvas" width="680" height="680"></canvas>
+                <canvas tabindex="0" role="application" aria-label="Campo del ocular. Las flechas mueven la lente; las teclas más y menos giran el eje." id="frontoCanvas" class="fronto-canvas" width="680" height="680"></canvas>
               </div>
             </div>
 
@@ -476,32 +483,32 @@
             <div class="eyepiece-calib-box">
               <span class="calib-label">Enfoque ocular <strong id="eyepiecePowerVal">0.00 D</strong></span>
               <div class="calib-controls">
-                <button type="button" class="drum-fine-btn" aria-label="Disminuir enfoque del ocular 0.5" onclick="stepEyepieceCalib(-0.5)">−</button>
+                <button type="button" class="drum-fine-btn" aria-label="Disminuir enfoque del ocular 0,25" onclick="stepEyepieceCalib(-0.25)">−</button>
                 <input type="range" aria-label="Enfoque del ocular" id="eyepieceCalibInput" min="-3.00" max="3.00" step="0.25" value="0" oninput="setEyepieceCalib(parseFloat(this.value))">
-                <button type="button" class="drum-fine-btn" aria-label="Aumentar enfoque del ocular 0.5" onclick="stepEyepieceCalib(0.5)">+</button>
+                <button type="button" class="drum-fine-btn" aria-label="Aumentar enfoque del ocular 0,25" onclick="stepEyepieceCalib(0.25)">+</button>
               </div>
             </div>
 
             <div class="fronto-clamp-box">
+              <button type="button" class="step-btn step-btn--sm" id="loadLens" onclick="toggleBenchLens()">Retirar lente</button>
               <button type="button" class="step-btn step-btn--sm btn-clamp" id="btnClampToggle" data-clamped="false" onclick="toggleFrontoClamp()">Bajar pinza</button>
+            </div>
+
+            <details class="bench-detail">
+              <summary>Vista lateral del banco</summary>
+              <canvas id="benchDiagram" width="600" height="188" aria-label="Esquema lateral del apoyo, lente, pinza, mesa y marcador"></canvas>
+              <span id="benchState"></span>
               <div class="table-height-row">
                 <span>Mesa</span>
                 <input type="range" aria-label="Altura de la mesa" id="frontoTableHeightInput" min="0" max="30" step="1" value="0" oninput="setFrontoTableHeight(parseInt(this.value, 10))" title="Regula la altura de la regla apoyagafas">
                 <span id="frontoTableHeightTxt" class="table-height-val">0 mm</span>
               </div>
-            </div>
-
-            <details class="bench-detail" open>
-              <summary>Vista lateral del banco</summary>
-              <canvas id="benchDiagram" width="600" height="188" aria-label="Esquema lateral del apoyo, lente, pinza, mesa y marcador"></canvas>
-              <span id="benchState"></span>
-              <button type="button" class="step-btn step-btn--sm" id="loadLens" onclick="toggleBenchLens()">Retirar lente</button>
             </details>
           </div>
 
           <div class="fronto-controls">
             <h3 class="fronto-controls-head">
-              <span>Mandos de Taller Óptico</span>
+              <span>Mandos del instrumento</span>
               <span title="Referencia visual: Reichert ML1, mira de líneas cruzadas con iluminación verde" id="frontoReticleZoom" class="reticle-note">Retícula: Anillos 1Δ a 5Δ</span>
             </h3>
 
@@ -512,10 +519,9 @@
               </div>
 
               <div class="fronto-drum-3d-wrap">
-                <canvas id="frontoDrumCanvas" class="fronto-drum-canvas" width="280" height="110" aria-label="Tambor cilíndrico graduado de potencias en dioptrías" title="Usa la rueda del ratón o arrastra verticalmente para girar el tambor"></canvas>
+                <canvas id="frontoDrumCanvas" class="fronto-drum-canvas" width="280" height="110" tabindex="0" role="slider" aria-valuemin="-25" aria-valuemax="25" aria-label="Tambor de potencias en dioptrías" title="Usa la rueda del ratón o arrastra verticalmente para girar el tambor"></canvas>
                 <div class="fronto-drum-hint">
-                  <span>Rueda del ratón o arrastre vertical</span>
-                  <span>Lente de lectura analógica</span>
+                  <span>Girá con la rueda, arrastrando o con las flechas del teclado</span>
                 </div>
               </div>
 
@@ -524,8 +530,8 @@
                   <span class="fine-prefix">Paso</span>
                   <button type="button" class="drum-fine-btn" aria-label="Disminuir potencia 0.125" onclick="stepFrontoDrum(-0.125)">−0,125</button>
                   <button type="button" class="drum-fine-btn" aria-label="Aumentar potencia 0.125" onclick="stepFrontoDrum(0.125)">+0,125</button>
-                  <button type="button" class="drum-fine-btn" aria-label="Disminuir potencia 1.00" onclick="stepFrontoDrum(-1.00)">−1.00</button>
-                  <button type="button" class="drum-fine-btn" aria-label="Aumentar potencia 1.00" onclick="stepFrontoDrum(1.00)">+1.00</button>
+                  <button type="button" class="drum-fine-btn" aria-label="Disminuir potencia 1.00" onclick="stepFrontoDrum(-1.00)">−1,00</button>
+                  <button type="button" class="drum-fine-btn" aria-label="Aumentar potencia 1.00" onclick="stepFrontoDrum(1.00)">+1,00</button>
                 </div>
                 <div class="demo-shortcut-row">
                   <button type="button" class="step-btn step-btn--sm demo-only" onclick="setFrontoDrum(state.sphere)">Foco Esf (P1)</button>
@@ -549,8 +555,6 @@
                   <span class="fine-prefix">Paso</span>
                   <button type="button" class="drum-fine-btn" aria-label="Disminuir eje 1" onclick="stepFrontoAxis(-1)">−1°</button>
                   <button type="button" class="drum-fine-btn" aria-label="Aumentar eje 1" onclick="stepFrontoAxis(1)">+1°</button>
-                  <button type="button" class="drum-fine-btn" aria-label="Disminuir eje 15" onclick="stepFrontoAxis(-15)">−15°</button>
-                  <button type="button" class="drum-fine-btn" aria-label="Aumentar eje 15" onclick="stepFrontoAxis(15)">+15°</button>
                 </div>
                 <button type="button" class="step-btn step-btn--sm demo-only" onclick="alignFrontoAxis()">Alinear al eje</button>
               </div>
@@ -558,7 +562,7 @@
 
             <div class="drum-control formula-panel">
               <div class="formula-head">
-                <strong>Fórmula calculada en el banco</strong>
+                <strong>Tus lecturas</strong>
                 <span id="blindModeBadge" class="blind-mode-pill">Lente incógnita activa</span>
               </div>
 
@@ -570,7 +574,7 @@
                   <div>Eje transportador: <strong id="calcAxisTxt" class="state-ok">45°</strong></div>
                 </div>
                 <div class="calc-recipe-row">
-                  Receta final obtenida: <code id="calcRecipeTxt">-2.50 ( ) -1.75 a 45°</code>
+                  Receta obtenida: <code id="calcRecipeTxt">-2.50 ( ) -1.75 a 45°</code>
                 </div>
               </div>
 
@@ -584,7 +588,7 @@
                       <span id="badgeBlindP1" class="blind-badge" data-state="pending">Pendiente</span>
                     </div>
                     <div class="blind-reading-actions">
-                      <span>Valor capturado: <strong id="valBlindP1Txt" class="state-m1">--- D a ---°</strong></span>
+                      <span>Valor capturado: <strong id="valBlindP1Txt" class="state-m1">Sin registrar</strong></span>
                       <button type="button" class="step-btn step-btn--sm step-btn--primary" id="btnRecordP1" onclick="recordBlindReading1()">Tomar 1ª lectura</button>
                     </div>
                   </div>
@@ -595,7 +599,7 @@
                       <span id="badgeBlindP2" class="blind-badge" data-state="pending">Pendiente</span>
                     </div>
                     <div class="blind-reading-actions">
-                      <span>Valor capturado: <strong id="valBlindP2Txt" class="state-m2">--- D</strong></span>
+                      <span>Valor capturado: <strong id="valBlindP2Txt" class="state-m2">Sin registrar</strong></span>
                       <button type="button" class="step-btn step-btn--sm" id="btnRecordP2" onclick="recordBlindReading2()">Tomar 2ª lectura</button>
                     </div>
                   </div>
@@ -618,7 +622,7 @@
 
                 <div class="blind-actions-bar">
                   <button type="button" class="step-btn step-btn--primary step-btn--fill" id="btnGradeBlindExam" onclick="checkBlindMeasurement()">Calificar examen</button>
-                  <button type="button" class="step-btn step-btn--sm" onclick="resetBlindExamReadings()" title="Borrar lecturas tomadas y repetir medición en esta misma lente">Reiniciar lecturas</button>
+                  <button type="button" class="step-btn step-btn--sm" id="btnResetReadings" onclick="resetBlindExamReadings()" title="Borrar lecturas tomadas y repetir medición en esta misma lente">Reiniciar lecturas</button>
                   <button type="button" class="step-btn step-btn--sm" onclick="generateNewBlindLens()" title="Cargar otra lente incógnita de prueba">Nueva lente</button>
                 </div>
 
@@ -628,7 +632,7 @@
 
             <div class="drum-control">
               <div class="input-header">
-                <span>3. Pinza de apoyo y centrado</span>
+                <span>3. Centrado de la lente</span>
                 <span id="frontoPrismTxt" class="prism-readout">Prisma: 0.00 Δ</span>
               </div>
               <div class="pad-layout">
@@ -656,8 +660,26 @@
             </div>
 
             <details class="fronto-settings">
-              <summary>Iluminación y prisma compensador</summary>
+              <summary>Ajustes: montaje, mira, iluminación y prisma</summary>
               <div class="fronto-settings-body">
+              <div class="fronto-toolbar-pair">
+                <span class="toolbar-label">Montaje</span>
+                <div class="fronto-mode-segmented">
+                  <button type="button" class="fronto-mode-btn active" id="btnModeUnmounted" onclick="setFrontoLensMode('unmounted')">Lente</button>
+                  <button type="button" class="fronto-mode-btn" id="btnModeOD" onclick="setFrontoLensMode('frame_od')">OD</button>
+                  <button type="button" class="fronto-mode-btn" id="btnModeOS" onclick="setFrontoLensMode('frame_os')">OI</button>
+                </div>
+              </div>
+
+              <div class="fronto-toolbar-pair">
+                <span class="toolbar-label">Mira</span>
+            <div class="fronto-target-switch">
+              <button type="button" class="target-btn active" id="btnTargetCross3x2" onclick="setFrontoTargetType('cross_3x2')" title="Mira clásica Reichert / Marco: 3 líneas finas para esfera y 2 líneas gruesas para cilindro">Cruz 3 × 2</button>
+              <button type="button" class="target-btn" id="btnTargetCross3x3" onclick="setFrontoTargetType('cross_3x3')" title="Patrón didáctico: 3 finas × 3 gruesas">Cruz 3 × 3</button>
+              <button type="button" class="target-btn" id="btnTargetDots" onclick="setFrontoTargetType('dots')" title="Mira europea de corona de 16 puntos">Corona puntos</button>
+            </div>
+              </div>
+
                 <div class="fronto-toolbar-pair">
                   <span class="toolbar-label">Tinte</span>
                   <div class="fronto-pill-segmented">
@@ -678,7 +700,7 @@
 
                 <div class="fronto-addon-row" id="risleyControlBox">
                   <div class="input-header">
-                    <span>4. Prisma auxiliar de Risley</span>
+                    <span>Prisma auxiliar de Risley</span>
                     <button type="button" class="step-btn step-btn--sm btn-risley" id="btnToggleRisley" data-active="false" onclick="toggleRisleyPrism()">Acoplar prisma</button>
                   </div>
 
@@ -689,9 +711,9 @@
                         <strong id="risleyPowerVal" class="rx-mono">0.0 Δ</strong>
                       </div>
                       <div class="slider-row">
-                        <button type="button" class="drum-fine-btn" onclick="stepRisleyPower(-0.5)">−0.5</button>
+                        <button type="button" class="drum-fine-btn" onclick="stepRisleyPower(-0.5)">−0,5</button>
                         <input type="range" aria-label="Potencia del compensador" id="risleyPowerInput" min="0" max="20" step="0.5" value="0" oninput="setRisleyPower(parseFloat(this.value))">
-                        <button type="button" class="drum-fine-btn" onclick="stepRisleyPower(0.5)">+0.5</button>
+                        <button type="button" class="drum-fine-btn" onclick="stepRisleyPower(0.5)">+0,5</button>
                       </div>
                     </div>
 
@@ -717,7 +739,7 @@
 
                 <div class="fronto-addon-row">
                   <div class="input-header">
-                    <span>5. Reóstato de bombilla</span>
+                    <span>Intensidad de la lámpara</span>
                     <span id="frontoLampVal" class="rx-mono">100%</span>
                   </div>
                   <div class="lamp-row">
@@ -734,44 +756,15 @@
 
       <!-- Pestaña 4: Autoevaluación -->
       <div class="tab-view" id="view-quiz">
-        <div class="quiz-sheet">
-          <div class="quiz-header">
-            <div>
-              <h2>Autoevaluación para Técnicos Ópticos</h2>
-              <p>Preguntas de examen con corrección y explicación clínica inmediata.</p>
-            </div>
-            <div class="score-badge" id="quizScore">Puntaje: 0 / 0 (0%)</div>
-          </div>
-
-          <div class="quiz-recipe-bar">
-            <div>
-              <span class="quiz-recipe-label">Receta de prueba: </span>
-              <code id="quizRecipeCode" class="quiz-recipe-code">-2.50 ( ) -1.75 a 45°</code>
-            </div>
-            <button type="button" class="step-btn step-btn--sm" onclick="generateRandomQuizQuestion()">Nueva pregunta</button>
-          </div>
-
-          <div class="quiz-body">
-            <div class="question-box" id="quizQuestionText">
-              ¿Cuál es el vicio de refracción que corresponde a esta receta?
-            </div>
-
-            <div class="options-grid" id="quizOptionsContainer"></div>
-
-            <div class="feedback-box" id="quizFeedbackBox" role="status"></div>
-
-            <div class="quiz-actions">
-              <button type="button" id="quizLoadBtn" class="step-btn" hidden onclick="loadQuizRecipeIntoSimulator()">Explorar receta</button>
-              <button type="button" id="quizNextBtn" class="step-btn step-btn--primary" hidden onclick="generateRandomQuizQuestion()">Siguiente pregunta</button>
-            </div>
-          </div>
-        </div>
+        <div class="quiz-sheet" id="quizSheet"></div>
       </div>
     </main>
   </div>
 
   <script src="rayos3d.js"></script>
   <script src="lente3d.js"></script>
+  <script src="corte2d.js"></script>
+  <script src="ojo3d.js"></script>
   <script>
     // --- ESTADO GLOBAL ---
     const state = {
@@ -836,29 +829,41 @@
     const frontoDrumCtx = frontoDrumCanvas ? frontoDrumCanvas.getContext('2d') : null;
 
     // --- FORMATEO Y MATEMÁTICA ÓPTICA ---
+    // Coma decimal y signo menos tipográfico en toda la interfaz.
+    function formatNumber(val, digits = 2) {
+      return Math.abs(val).toLocaleString('es-AR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    function signedPower(val) {
+      const text = formatNumber(val, Number.isInteger(Math.round(val * 1000) / 10) ? 2 : 3);
+      return (val > 0 ? '+' : val < 0 ? '−' : '') + text;
+    }
+
     function formatDiopter(val) {
-      const sign = val > 0 ? '+' : (val < 0 ? '−' : '');
-      return `${sign}${Math.abs(val).toFixed(2)} D`;
+      return signedPower(val) + ' D';
+    }
+
+    // En notación TABO el meridiano horizontal se escribe 180°, no 0°.
+    function normAxis(deg) {
+      return ((deg % 180) + 180) % 180 || 180;
     }
 
     function formatRecipe(sph, cyl, ax) {
-      const sphStr = (sph > 0 ? '+' : '') + sph.toFixed(2);
-      if (Math.abs(cyl) < 0.001) return `${sphStr} D Esf.`;
-      const cylStr = (cyl > 0 ? '+' : '') + cyl.toFixed(2);
-      return `${sphStr} esf · ${cylStr} cil × ${ax}°`;
+      if (Math.abs(cyl) < 0.001) return `${signedPower(sph)} esf`;
+      return `${signedPower(sph)} esf · ${signedPower(cyl)} cil × ${normAxis(ax)}°`;
     }
 
     function calculateOptics(sph = state.sphere, cyl = state.cyl, ax = state.axis) {
 
       const p1 = sph;
-      const ax1 = ax;
+      const ax1 = normAxis(ax);
       const p2 = sph + cyl;
-      const ax2 = (ax + 90) % 180;
+      const ax2 = normAxis(ax + 90);
       const ee = sph + (cyl / 2);
 
       const transSph = sph + cyl;
       const transCyl = -cyl;
-      const transAx = (ax + 90) % 180;
+      const transAx = ax2;
 
       let diagnosis = "";
       let explanation = "";
@@ -869,38 +874,38 @@
       const isCylZero = Math.abs(cyl) < tol;
 
       if (isP1Zero && isP2Zero) {
-        diagnosis = "Emétrope (Visión Normal)";
+        diagnosis = "Emetropía";
         explanation = "El ojo no presenta error refractivo. Los rayos luminosos paralelos convergen con total nitidez sobre la retina.";
       } else if (isCylZero) {
         if (p1 < -tol) {
-          diagnosis = "Miopía Simple";
-          explanation = "Exceso de potencia refractiva o longitud axial prolongada. El foco se ubica por DELANTE de la retina.";
+          diagnosis = "Miopía simple";
+          explanation = "Exceso de potencia refractiva o longitud axial prolongada. El foco se ubica por delante de la retina.";
         } else {
-          diagnosis = "Hipermetropía Simple";
-          explanation = "Déficit de potencia refractiva o longitud axial corta. El foco se ubica por DETRÁS de la retina.";
+          diagnosis = "Hipermetropía simple";
+          explanation = "Déficit de potencia refractiva o longitud axial corta. El foco se ubica por detrás de la retina.";
         }
       } else {
         if (isP1Zero && p2 < -tol) {
-          diagnosis = "Astigmatismo Miópico Simple";
-          explanation = `El meridiano a ${ax1}° es emétrope (en retina) y el meridiano a ${ax2}° es miópico (por DELANTE de la retina).`;
+          diagnosis = "Astigmatismo miópico simple";
+          explanation = `El meridiano a ${ax1}° es emétrope (en retina) y el meridiano a ${ax2}° es miópico (por delante de la retina).`;
         } else if (isP2Zero && p1 < -tol) {
-          diagnosis = "Astigmatismo Miópico Simple";
-          explanation = `El meridiano a ${ax2}° es emétrope (en retina) y el meridiano a ${ax1}° es miópico (por DELANTE de la retina).`;
+          diagnosis = "Astigmatismo miópico simple";
+          explanation = `El meridiano a ${ax2}° es emétrope (en retina) y el meridiano a ${ax1}° es miópico (por delante de la retina).`;
         } else if (isP1Zero && p2 > tol) {
-          diagnosis = "Astigmatismo Hipermetrópico Simple";
-          explanation = `El meridiano a ${ax1}° es emétrope (en retina) y el meridiano a ${ax2}° es hipermétrope (por DETRÁS de la retina).`;
+          diagnosis = "Astigmatismo hipermetrópico simple";
+          explanation = `El meridiano a ${ax1}° es emétrope (en retina) y el meridiano a ${ax2}° es hipermétrope (por detrás de la retina).`;
         } else if (isP2Zero && p1 > tol) {
-          diagnosis = "Astigmatismo Hipermetrópico Simple";
-          explanation = `El meridiano a ${ax2}° es emétrope (en retina) y el meridiano a ${ax1}° es hipermétrope (por DETRÁS de la retina).`;
+          diagnosis = "Astigmatismo hipermetrópico simple";
+          explanation = `El meridiano a ${ax2}° es emétrope (en retina) y el meridiano a ${ax1}° es hipermétrope (por detrás de la retina).`;
         } else if (p1 < -tol && p2 < -tol) {
-          diagnosis = "Astigmatismo Miópico Compuesto";
-          explanation = `Ambos meridianos tienen exceso de poder refractivo. Se forman dos líneas focales y AMBAS quedan situadas por DELANTE de la retina.`;
+          diagnosis = "Astigmatismo miópico compuesto";
+          explanation = `Ambos meridianos tienen exceso de poder refractivo. Se forman dos líneas focales y ambas quedan situadas por delante de la retina.`;
         } else if (p1 > tol && p2 > tol) {
-          diagnosis = "Astigmatismo Hipermetrópico Compuesto";
-          explanation = `Ambos meridianos tienen déficit de poder refractivo. Se forman dos líneas focales y AMBAS quedan situadas por DETRÁS de la retina.`;
+          diagnosis = "Astigmatismo hipermetrópico compuesto";
+          explanation = `Ambos meridianos tienen déficit de poder refractivo. Se forman dos líneas focales y ambas quedan situadas por detrás de la retina.`;
         } else {
-          diagnosis = "Astigmatismo Mixto";
-          explanation = `Un meridiano es miópico y el otro es hipermétrope. La retina queda situada en medio del conoide de Sturm: un foco por DELANTE y el otro por DETRÁS.`;
+          diagnosis = "Astigmatismo mixto";
+          explanation = `Un meridiano es miópico y el otro es hipermétrope. La retina queda situada en medio del conoide de Sturm: un foco por delante y el otro por detrás.`;
         }
       }
 
@@ -915,6 +920,12 @@
       if (!sidebar) return;
       sidebar.classList.toggle('mobile-expanded');
       const isExpanded = sidebar.classList.contains('mobile-expanded');
+      document.body.classList.toggle('sheet-open', isExpanded);
+      if (isExpanded) {
+        const visual = { eye: '.canvas-container', cross: '.cross-dial-well', lensometer: '.fronto-eyepiece-housing' }[state.activeMainTab];
+        const target = visual && document.querySelector(visual);
+        if (target) target.scrollIntoView({ block: 'start' });
+      }
       if (indicator) {
         indicator.textContent = isExpanded ? 'Cerrar' : 'Abrir';
       }
@@ -932,10 +943,6 @@
       if (sidebar && sidebar.classList.contains('mobile-expanded')) {
         toggleMobileSidebar();
       }
-      const workspace = document.querySelector('.workspace');
-      if (workspace) {
-        workspace.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
     }
 
     function openMobileGraduation() {
@@ -943,7 +950,6 @@
       if (sidebar && !sidebar.classList.contains('mobile-expanded')) {
         toggleMobileSidebar();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updateMobileFloatingBtn() {
@@ -997,26 +1003,6 @@
       }, 100);
     }
 
-    // --- GUÍA TUTORIAL DE FRONTOFOCÓMETRO PLEGABLE ---
-    let isFrontoGuideOpen = false;
-
-    function toggleFrontoTutorialGuide() {
-      isFrontoGuideOpen = !isFrontoGuideOpen;
-      const drawer = document.getElementById('frontoStepExplanation');
-      const btn = document.getElementById('frontoGuideToggleBtn');
-      const arrow = document.getElementById('frontoGuideArrow');
-      if (drawer) {
-        drawer.classList.toggle('collapsed', !isFrontoGuideOpen);
-      }
-      if (btn) {
-        btn.classList.toggle('active', isFrontoGuideOpen);
-        btn.setAttribute("aria-expanded", isFrontoGuideOpen);
-      }
-      if (arrow) {
-        arrow.setAttribute('data-open', isFrontoGuideOpen ? 'true' : 'false');
-      }
-    }
-
     // --- CAMBIO DE PESTAÑAS PRINCIPALES ---
     function switchMainTab(tabId) {
       const modules = {
@@ -1028,6 +1014,7 @@
       document.getElementById('moduleTitle').textContent = modules[tabId][0];
       document.getElementById('modulePrompt').textContent = modules[tabId][1];
       if (tabId !== 'lensometer') stopFrontoDemo();
+      closeMobileSidebarAndShowGraph();
       state.activeMainTab = tabId;
       document.body.dataset.activeTab = tabId;
 
@@ -1063,6 +1050,8 @@
       }
 
       updateMobileFloatingBtn();
+      renderStudyPath();
+      saveSession();
 
       // Redibujado oportuno según la pestaña
       setTimeout(() => {
@@ -1088,7 +1077,7 @@
 
       sphereVal.value = signedPower(state.sphere);
       cylVal.value = signedPower(state.cyl);
-      axisVal.value = String(state.axis);
+      axisVal.value = String(normAxis(state.axis));
 
       m1AxisTxt.textContent = `${opt.ax1}°`;
       m2AxisTxt.textContent = `${opt.ax2}°`;
@@ -1099,7 +1088,7 @@
 
       const toggleLabel = document.getElementById('mobileToggleLabel');
       if (toggleLabel) {
-        toggleLabel.textContent = `Graduación: ${formatRecipe(state.sphere, state.cyl, state.axis)}`;
+        toggleLabel.textContent = formatRecipe(state.sphere, state.cyl, state.axis);
       }
 
       const fabRecipe = document.getElementById('mobileFabRecipe');
@@ -1119,17 +1108,17 @@
       updateMStatus(opt.p2, cardM2Status, cardM2Badge);
 
       cardCmdPower.textContent = formatDiopter(opt.ee);
-      if (Math.abs(opt.ee) < 0.01) {
-        cardCmdStatus.innerHTML = `Círculo de menor difusión situado <strong>EN</strong> la retina.`;
-      } else if (opt.ee < 0) {
-        cardCmdStatus.innerHTML = `Círculo de menor difusión situado por <strong>DELANTE</strong> de la retina.`;
-      } else {
-        cardCmdStatus.innerHTML = `Círculo de menor difusión situado por <strong>DETRÁS</strong> de la retina.`;
-      }
+      const placeOf = p => Math.abs(p) < 0.01 ? 'en la retina' : p < 0 ? 'por delante de la retina' : 'por detrás de la retina';
+      const naked = state.lensActive ? 'Sin corregir, ' : '';
+      const cmdText = `${naked}${naked ? 'se ubica' : 'Se ubica'} <strong>${placeOf(opt.ee)}</strong>.`;
+      cardCmdStatus.innerHTML = cmdText + (state.lensActive ? CORRECTED_NOTE : '');
 
-      bullet1.innerHTML = `<strong>Meridiano 1 (${opt.ax1}°):</strong> Potencia ${formatDiopter(opt.p1)}. ${getFocalText(opt.p1)}`;
-      bullet2.innerHTML = `<strong>Meridiano 2 (${opt.ax2}°):</strong> Potencia ${formatDiopter(opt.p2)}. ${getFocalText(opt.p2)}`;
-      bullet3.innerHTML = `<strong>Intervalo de Sturm:</strong> Separación cilíndrica de ${Math.abs(state.cyl).toFixed(2)} D. ${state.lensActive ? '<strong class="state-ok">[Lente colocada: rayos corregidos en retina]</strong>' : 'Sin corrección.'}`;
+      clinicalDetailedText.textContent = state.lensActive
+        ? 'La lente compensa el defecto: ambos meridianos enfocan en la retina. Abajo, la situación del ojo sin ella.'
+        : 'Situación del ojo sin corrección.';
+      bullet1.innerHTML = `<strong>Meridiano 1 (${opt.ax1}°):</strong> ${formatDiopter(opt.p1)}. ${getFocalText(opt.p1)}`;
+      bullet2.innerHTML = `<strong>Meridiano 2 (${opt.ax2}°):</strong> ${formatDiopter(opt.p2)}. ${getFocalText(opt.p2)}`;
+      bullet3.innerHTML = `<strong>Intervalo de Sturm:</strong> ${formatNumber(state.cyl)} D entre ambos focos${state.lensActive ? ' sin la lente; con ella, se anula' : ''}.`;
 
       drawAxisDial();
       drawEyeCanvas();
@@ -1137,28 +1126,25 @@
       drawFrontoCanvas();
       drawFrontoDrumCanvas();
       updateCrossSteps(opt);
+      dialCanvas.setAttribute('aria-valuenow', normAxis(state.axis));
+      dialCanvas.setAttribute('aria-valuetext', normAxis(state.axis) + ' grados');
+      saveSession();
     }
 
+    const CORRECTED_NOTE = ' <strong class="state-ok">Con la lente, en la retina.</strong>';
+
     function updateMStatus(p, statusEl, badgeEl) {
-      if (Math.abs(p) < 0.01) {
-        statusEl.innerHTML = `Enfoca <strong>EXACTAMENTE EN</strong> la retina.`;
-        badgeEl.className = "badge-status status-emetrope";
-        badgeEl.textContent = "Emétrope";
-      } else if (p < 0) {
-        statusEl.innerHTML = `Enfoca por <strong class="state-m1">delante</strong> de la retina.`;
-        badgeEl.className = "badge-status status-miope";
-        badgeEl.textContent = "Miópico";
-      } else {
-        statusEl.innerHTML = `Enfoca por <strong class="state-m2">detrás</strong> de la retina.`;
-        badgeEl.className = "badge-status status-hiper";
-        badgeEl.textContent = "Hipermétrope";
-      }
+      const place = Math.abs(p) < 0.01 ? 'en la retina' : p < 0 ? 'por delante de la retina' : 'por detrás de la retina';
+      const verb = state.lensActive ? 'Sin corregir, enfoca' : 'Enfoca';
+      statusEl.innerHTML = `${verb} <strong>${place}</strong>.` + (state.lensActive ? CORRECTED_NOTE : '');
+      badgeEl.className = 'badge-status ' + (Math.abs(p) < 0.01 ? 'status-emetrope' : 'status-ametrope');
+      badgeEl.textContent = Math.abs(p) < 0.01 ? 'Emétrope' : p < 0 ? 'Miópico' : 'Hipermétrope';
     }
 
     function getFocalText(p) {
       if (Math.abs(p) < 0.01) return "Los rayos convergen exactamente en los fotorreceptores retinianos.";
-      if (p < 0) return `Exceso refractivo; converge en vítreo por DELANTE de la retina.`;
-      return `Déficit refractivo; los rayos convergen virtualmente por DETRÁS de la retina.`;
+      if (p < 0) return `Exceso refractivo; converge en vítreo por delante de la retina.`;
+      return `Déficit refractivo; los rayos convergen virtualmente por detrás de la retina.`;
     }
 
     // --- CONTROLES DE ENTRADA ---
@@ -1174,10 +1160,6 @@
         axisInput.value = state.axis;
       }
       updateUI();
-    }
-
-    function signedPower(value) {
-      return (value > 0 ? '+' : '') + value.toFixed(2);
     }
 
     for (const [field, slider, key] of [
@@ -1196,7 +1178,7 @@
       slider.addEventListener('input', clearMessage);
       field.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
-          field.value = String(state[key]);
+          field.value = key === 'axis' ? String(normAxis(state.axis)) : signedPower(state[key]);
           field.blur();
         } else if (event.key === 'Enter') {
           event.preventDefault();
@@ -1214,7 +1196,7 @@
           slider.value = String(value);
           slider.dispatchEvent(new Event('input', { bubbles: true }));
         } else {
-          field.value = key === 'axis' ? String(state.axis) : signedPower(state[key]);
+          field.value = key === 'axis' ? String(normAxis(state.axis)) : signedPower(state[key]);
           message.textContent = `Usá un valor entre ${Number(slider.min)} y ${Number(slider.max)}, en pasos de ${String(step).replace('.', ',')}. Se conservó ${field.value}.`;
         }
       });
@@ -1295,6 +1277,13 @@
       dialCtx.fill();
     }
 
+    dialCanvas.addEventListener('keydown', event => {
+      const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 15, PageDown: -15 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      stepVal('axis', step);
+    });
+
     let isDraggingDial = false;
     function handleDialEvent(e) {
       const rect = dialCanvas.getBoundingClientRect();
@@ -1332,54 +1321,25 @@
       // Escala didáctica fija para comparar recetas sin que el ojo cambie de tamaño.
       const focalUnitsPerDiopter = 7.2;
       const maxFocalX = 108 + 18 * focalUnitsPerDiopter;
-      const scale = Math.min((w - 24) / (170 + maxFocalX), (h - 62) / 220);
+      const scale = Math.min((w - 24) / (170 + maxFocalX), (h - 28) / 262);
       const cy = h / 2;
-      const cx = Math.min(w * .5, w - 12 - maxFocalX * scale);
-      ctx.setTransform(dpr * scale, 0, 0, dpr * scale, cx * dpr, cy * dpr);
+      const cx = Math.min(w * .46, w - 12 - maxFocalX * scale);
+      const transform = [dpr * scale, 0, 0, dpr * scale, cx * dpr, cy * dpr];
+      ctx.setTransform(...transform);
 
       function tissue(outline, fill, edge, thickness = 1) {
         const path = new Path2D(outline);
         if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
         if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = thickness; ctx.stroke(path); }
       }
-      function shading(x1, y1, x2, y2, colors) {
-        const g = ctx.createLinearGradient(x1, y1, x2, y2);
-        colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
-        return g;
-      }
-      const wall = shading(0,-100,0,100,['#d9e1df','#859eab','#57727d','#bac8c6']);
-      const vitreous = ctx.createRadialGradient(-12,-35,5,8,0,115);
-      vitreous.addColorStop(0,'#355563');
-      vitreous.addColorStop(.72,'#213d4d');
-      vitreous.addColorStop(1,'#17313e');
-
-      // Nervio óptico, pared escleral y revestimientos internos.
-      tissue('M104 31 Q123 35 147 58 L141 70 Q123 55 96 53Z',wall,'#839598');
-      tissue('M107 40 Q123 43 144 63',null,'#bf9885',4);
-      tissue('M-77 -55 C-32 -139 114 -121 118 0 C118 112 -25 146 -77 55 Q-93 4 -77 -55Z',wall,'#d5e3df',1.5);
-      tissue('M-74 -53 C-25 -132 109 -113 113 0 C111 111 -24 133 -74 53Z','#794d4b');
-      tissue('M-70 -53 C-20 -128 107 -108 108 0 C106 107 -22 128 -70 53Z',vitreous,'#dfaa84',3);
-      // Cámara anterior y córnea transparente con espesor visible.
-      tissue('M-77 -55 C-127 -36 -127 36 -77 55 Q-56 0 -77 -55Z',
-        shading(-117,0,-66,0,['#4089a3','#264555','#182f3c']),'#a9dfeb',2.1);
-      tissue('M-77 -51 C-120 -33 -120 33 -77 51',null,'#80c1d3',1.2);
-      // Cuerpo ciliar, zónula e iris a ambos lados de la pupila.
-      for (const side of [-1,1]) {
-        ctx.save(); ctx.scale(1,side);
-        tissue('M-78 53 Q-71 68 -48 72 L-51 60 Q-65 55 -68 46Z','#97695f','#c38a78');
-        for (let i=0; i<4; i++) tissue(`M${-67+i*4} ${53+i*2} L${-58+i*1.4} 41`,null,'#9db8b6',.7);
-        tissue('M-78 53 Q-80 38 -82 24 Q-82 21 -79 21 Q-74 31 -69 48Z','#539b90','#91c5ae',1.2);
-        ctx.restore();
-      }
-      tissue('M-57 -43 C-74 -39 -83 -12 -78 12 Q-74 35 -57 43 C-30 29 -30 -29 -57 -43Z',
-        shading(-81,-12,-34,10,['#82bfc5','#d2eee8','#86bbc2','#54929f']),'#d4f5ef',1.5);
-      tissue('M-57 -37 Q-78 0 -57 37 Q-31 0 -57 -37Z',null,'#78aeb7',1);
+      const flat = !eye3d.is3d();
+      if (flat) corte2d.drawAnatomy(ctx, eyeCanvas, transform);
       const opt = calculateOptics();
-      const retina = 108, lens = -57, glasses = -145;
+      const retina = 108, lens = -57, cornea = -117, glasses = -145;
       const focus = power => retina + (state.lensActive ? 0 : power * focalUnitsPerDiopter);
       const first = focus(opt.p1), second = focus(opt.p2);
       const split = state.viewMode === 'combined' && first !== second;
-      const left = Math.max(-230, -cx / scale + 10);
+      const left = -cx / scale;
       const blue = '#65d8ff', pink = '#ff869f';
       const lensReading = document.getElementById('lensReading');
       lensReading.hidden = !state.lensActive;
@@ -1410,7 +1370,7 @@
           const showSecond = state.viewMode === 'm2' ||
             (state.viewMode === 'combined' && Math.abs(opt.p2) > Math.abs(opt.p1));
           drawProfile(showSecond ? opt.p2 : opt.p1, '#cbbeff');
-          if (!spherical) description += ` El dibujo muestra un corte de la lente a ${showSecond ? opt.ax2 : opt.ax1}°.`;
+          if (!spherical && !eye3d.is3d()) description += ` El dibujo muestra un corte de la lente a ${showSecond ? opt.ax2 : opt.ax1}°.`;
         } else if (lensDisplay.value === 'components') {
           title = 'Componentes de la receta';
           const parts = [];
@@ -1433,45 +1393,38 @@
         document.getElementById('lensType').textContent = title;
         document.getElementById('lensPowers').textContent = description;
       }
+      const pulses = [];
       function rays(power, focal, color, aperture) {
-        ctx.lineWidth = 1.6 / scale;
-        ctx.strokeStyle = color;
-        for (const fraction of [-1,-.45,.45,1]) {
+        const path = fraction => {
           const entry = fraction * aperture;
           const atCornea = entry * (state.lensActive ? 1-power*.009 : 1);
           const atLens = atCornea*.8;
-          const yAt = x => atLens*(focal-x)/(focal-lens);
-          ctx.beginPath(); ctx.moveTo(left,entry);
-          ctx.lineTo(glasses,entry); ctx.lineTo(-113,atCornea);
-          ctx.lineTo(lens,atLens); ctx.lineTo(retina,yAt(retina)); ctx.stroke();
-          if (focal > retina) {
-            ctx.save(); ctx.setLineDash([3,3]);
-            ctx.beginPath(); ctx.moveTo(retina,yAt(retina)); ctx.lineTo(focal,0); ctx.stroke(); ctx.restore();
-          }
-        }
+          return [[left,entry],[glasses,entry],[cornea,atCornea],[lens,atLens],[retina,atLens*(focal-retina)/(focal-lens)]];
+        };
+        const lines = corte2d.drawFan(ctx, { path, fractions: [-1,-.45,.45,1], color, focal, retina, unit: 1/scale });
+        pulses.push(...lines);
       }
-      if (state.viewMode !== 'm2') rays(opt.p1,first,blue,17);
-      if (state.viewMode !== 'm1') rays(opt.p2,second,pink,11);
+      if (state.viewMode !== 'm2') rays(opt.p1,first,blue,20);
+      if (state.viewMode !== 'm1') rays(opt.p2,second,pink,13);
       // Rótulos en píxeles de pantalla para conservar su legibilidad al redimensionar.
       ctx.setTransform(dpr,0,0,dpr,0,0);
       function label(x,y,tx,ty,name,color) {
         const fromX = cx+x*scale, fromY = cy+y*scale;
-        ctx.font = '600 12px "Segoe UI", sans-serif'; ctx.textAlign = 'center';
-        const half = ctx.measureText(name).width/2 + 5;
+        ctx.font = '500 12px "Host Grotesk", system-ui, sans-serif'; ctx.textAlign = 'center';
+        const half = ctx.measureText(name).width/2 + 8;
         const endX = Math.max(half+3,Math.min(w-half-3,cx+tx*scale));
         const endY = cy+ty*scale;
         ctx.strokeStyle = color; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(fromX,fromY); ctx.lineTo(endX,endY); ctx.stroke();
-        ctx.fillStyle = '#122532'; ctx.fillRect(endX-half,endY-9,half*2,18);
+        ctx.fillStyle = 'rgba(11,18,26,.88)'; ctx.beginPath(); ctx.roundRect(endX-half,endY-11,half*2,22,6); ctx.fill();
         ctx.fillStyle = color; ctx.fillText(name,endX,endY+4);
       }
-      label(-110,-26,-149,-68,'Córnea','#c2ecf5');
-      label(-54,-33,-54,-103,'Cristalino','#c6ece9');
-      label(99,-37,124,-91,'Retina','#ffcaab');
-      label(-78,34,-108,79,'Iris','#addac4');
-      function focalPoint(x,color) {
-        ctx.beginPath(); ctx.arc(cx+x*scale,cy,3.5,0,2*Math.PI); ctx.fillStyle=color; ctx.fill();
-      }
+      label(-114,-24,-150,-70,'Córnea','#c2ecf5');
+      label(-52,-34,-22,-76,'Cristalino','#d6f1ee');
+      label(91,-56,62,-76,'Retina','#ffcaab');
+      label(-83,32,-124,84,'Iris','#a9dcd2');
+      if (w > 700) label(158,76,192,104,'Nervio óptico','#ecd3a6');
+      const focalPoint = (x,color) => corte2d.drawFocus(ctx, cx+x*scale, cy, color);
       if (state.viewMode !== 'm2') {
         label(first,0,first,-28,'F1 · '+opt.ax1+'°',blue); focalPoint(first,blue);
       }
@@ -1497,6 +1450,69 @@
       document.getElementById('eyeReading').textContent = caption + (posterior ? '. El tramo punteado prolonga los rayos detrás de la retina.' : '');
       document.getElementById('eyeSturmKey').hidden = !split;
       eyeCanvas.setAttribute('aria-label','Corte del ojo con luz incidente desde la izquierda. '+caption);
+      drawFocalZoom(opt);
+      if (flat) {
+        eye3d.drawPatientView(ctx, eyeCanvas);
+        corte2d.setPulses(ctx, eyeCanvas, transform, pulses, 1/scale);
+      }
+      eye3d.update();
+    }
+
+    // Focos sobre una recta en dioptrías con la retina al centro; la escala se adapta a la receta.
+    function drawFocalZoom(opt) {
+      const canvas = document.getElementById('focalCanvas');
+      const { width: w, height: h } = canvas.getBoundingClientRect();
+      if (!w || !h) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const powers = [opt.p1, opt.p2];
+      const limit = Math.max(1, Math.ceil(Math.max(...powers.map(Math.abs)) * 1.15));
+      const pad = 58, mid = w / 2, y = h / 2;
+      const xOf = power => mid + (state.lensActive ? 0 : power) / limit * (mid - pad);
+      ctx.font = '500 12px "Host Grotesk", system-ui, sans-serif';
+      ctx.strokeStyle = cssTok('--color-bench-rule-2');
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad / 3, y); ctx.lineTo(w - pad / 3, y);
+      const every = limit > 12 ? 4 : limit > 5 ? 2 : 1;
+      for (let d = -limit; d <= limit; d++) {
+        const x = mid + d / limit * (mid - pad);
+        if (d % every === 0) { ctx.moveTo(x, y - 4); ctx.lineTo(x, y + 4); }
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#ffcaab'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(mid, 22); ctx.lineTo(mid, h - 22); ctx.stroke();
+      ctx.fillStyle = '#ffcaab'; ctx.textAlign = 'center';
+      ctx.fillText('Retina', mid, 14);
+      ctx.fillStyle = cssTok('--color-bench-muted');
+      ctx.textAlign = 'left'; ctx.fillText('Delante', 10, 14);
+      ctx.textAlign = 'right'; ctx.fillText('Detrás', w - 10, 14);
+      const same = opt.p1 === opt.p2;
+      function mark(power, color, name, above) {
+        const x = xOf(power);
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 6, 0, 2 * Math.PI); ctx.fill();
+        const text = name + ' ' + formatDiopter(state.lensActive ? 0 : power);
+        const half = ctx.measureText(text).width / 2;
+        ctx.textAlign = 'center';
+        const tx = Math.max(half + 6, Math.min(w - half - 6, x));
+        const ty = above ? y - 16 : y + 26;
+        ctx.fillStyle = '#0c151c'; ctx.fillRect(tx - half - 3, ty - 12, half * 2 + 6, 16);
+        ctx.fillStyle = color; ctx.fillText(text, tx, ty);
+      }
+      const both = state.viewMode === 'combined';
+      if (both && !same && !state.lensActive) {
+        ctx.strokeStyle = '#f2ca74'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(xOf(opt.p1), y); ctx.lineTo(xOf(opt.p2), y); ctx.stroke();
+        ctx.fillStyle = '#ffd169'; ctx.beginPath(); ctx.arc(xOf(opt.ee), y, 4.5, 0, 2 * Math.PI); ctx.fill();
+      }
+      if (both && same) mark(opt.p1, cssTok('--color-m1-bright'), 'F1 y F2', true);
+      else {
+        if (state.viewMode !== 'm2') mark(opt.p1, cssTok('--color-m1-bright'), 'F1', true);
+        if (state.viewMode !== 'm1') mark(opt.p2, cssTok('--color-m2-bright'), 'F2', false);
+      }
+      canvas.setAttribute('aria-label', document.getElementById('eyeReading').textContent);
     }
 
     // --- PESTAÑA 2: CRUZ ÓPTICA INTERACTIVA ---
@@ -1601,8 +1617,10 @@
     // --- PESTAÑA 4: FRONTOFOCÓMETRO DIDÁCTICO DE TALLER (MOTOR HIPERREALISTA) ---
     const frontoState = {
       prepared: false,
-      power: -2.50,
-      axis: 45,
+      graded: false, // con la respuesta a la vista, esta lente ya no admite lecturas
+      demoRead: { key: '', p1: false, axis: false, p2: false },
+      power: 0,
+      axis: 0,
       shiftX: 0,
       shiftY: 0,
       marked: false,
@@ -1638,7 +1656,8 @@
         p1: null,
         axis1: null,
         p2: null,
-        prism: 0
+        prism: 0,
+        procedure: null
       },
       isDraggingAxis: false
     };
@@ -1647,6 +1666,7 @@
     const FrontoAudio = {
       ctx: null,
       init() {
+        if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         if (!this.ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (AudioCtx) this.ctx = new AudioCtx();
@@ -1772,7 +1792,7 @@
       return [
         'Retirá la lente. Partí del lado positivo del ocular y girá hasta la primera nitidez de la retícula. Con el tambor, enfocá las miras sin lente y comprobá que la escala marque cero.',
         'Colocá la cara posterior contra el apoyo. Desplazá la lente hasta centrar la mira en la retícula. Bajá la pinza.',
-        dots ? 'Girando el tambor, buscá el primer foco donde los puntos se alargan en trazos paralelos. Registrá la potencia P1.' : 'Girando el tambor, enfocá los tres trazos finos. Leé la potencia P1 en la escala.',
+        dots ? 'Girando el tambor, buscá el primer foco donde los puntos se alargan en trazos paralelos. Registrá la potencia P1.' : 'Girando el tambor, buscá el foco de los tres trazos finos y leé la potencia P1. Si aparecen partidos, falta corregir el eje.',
         dots ? 'Alineá el indicador de eje con la dirección de los trazos del primer foco.' : 'Girando el eje, uní los segmentos hasta que los trazos sean continuos. Registrá el eje.',
         (dots ? 'Buscá el foco de los trazos perpendiculares.' : 'Enfocá las ' + bars + ' barras gruesas.') + ' Registrá P2. El cilindro es P2 menos P1. En una lente esférica ambos focos coinciden. Con la lente sujeta podés marcarla.'
       ];
@@ -1780,7 +1800,7 @@
 
     function setFrontoTargetType(type) {
       frontoState.targetType = type;
-      setFrontoTutorialStep(frontoState.step, false);
+      setFrontoTutorialStep(frontoState.step);
       const bCross3x2 = document.getElementById('btnTargetCross3x2');
       const bCross3x3 = document.getElementById('btnTargetCross3x3');
       const bDots = document.getElementById('btnTargetDots');
@@ -1879,7 +1899,7 @@
         if (badge) badge.style.display = 'inline-block';
         if (normArea) normArea.style.display = 'none';
         if (blindArea) blindArea.style.display = 'flex';
-        if (!frontoState.blindLens || mode === 'blind') {
+        if (!frontoState.blindLens || frontoState.graded || mode === 'blind') {
           generateNewBlindLens();
         } else {
           drawFrontoCanvas();
@@ -1891,19 +1911,26 @@
         drawFrontoCanvas();
       }
 
+      setFrontoTutorialStep(1);
+      renderStudyPath();
       FrontoAudio.playRatchet(1400);
     }
 
-    // --- MODO EXAMEN DE TALLER: FLUJO DE 2 LECTURAS (P1 y P2) SEGÚN ISO 8598 ---
+    // --- MODO EXAMEN DE TALLER: FLUJO DE 2 LECTURAS (P1 y P2) ---
+
+    function isOcularFocused() {
+      return Math.abs(frontoState.eyepiecePower - frontoState.observerFocus) <= 0.25;
+    }
 
     // 1ª Lectura: Registrar Esfera (P1) y Eje
     function recordBlindReading1() {
-      if (!frontoState.blindLens) return;
-      if (!frontoState.lensLoaded) return;
+      if (!frontoState.blindLens || !frontoState.lensLoaded || frontoState.graded) return;
       const prism = measurePrism(getActiveLensOptics()).magnitude;
       frontoState.blindExam.p1 = frontoState.power;
       frontoState.blindExam.axis1 = frontoState.axis;
       frontoState.blindExam.prism = prism;
+      // El procedimiento también se evalúa, tal como estaba al tomar la lectura.
+      frontoState.blindExam.procedure = { zero: frontoState.prepared, ocular: isOcularFocused(), clamp: frontoState.clamped };
 
       const badge = document.getElementById('badgeBlindP1');
       const valTxt = document.getElementById('valBlindP1Txt');
@@ -1912,7 +1939,7 @@
         badge.dataset.state = "recorded";
       }
       if (valTxt) {
-        valTxt.textContent = `${formatDialPower(frontoState.power)} a ${frontoState.axis}°`;
+        valTxt.textContent = `${formatDialPower(frontoState.power)} a ${normAxis(frontoState.axis)}°`;
       }
 
       document.getElementById('blindResultBox').style.display = 'none';
@@ -1925,8 +1952,10 @@
     // 2ª Lectura: Registrar 2º Meridiano Focal (P2: Cilindro)
     function recordBlindReading2() {
       if (!frontoState.blindLens) return;
-      if (!frontoState.lensLoaded || frontoState.blindExam.p1 === null) return;
+      if (!frontoState.lensLoaded || frontoState.blindExam.p1 === null || frontoState.graded) return;
       frontoState.blindExam.p2 = frontoState.power;
+      const steps = frontoState.blindExam.procedure;
+      frontoState.blindExam.procedure = { zero: steps.zero, ocular: steps.ocular && isOcularFocused(), clamp: steps.clamp && frontoState.clamped };
 
       const badge = document.getElementById('badgeBlindP2');
       const valTxt = document.getElementById('valBlindP2Txt');
@@ -1959,7 +1988,7 @@
 
       if (p1 !== null && p2 !== null) {
         box.style.display = 'block';
-        const cyl = Math.round((p2 - p1) * 100) / 100;
+        const cyl = p2 - p1;
         if (sphTxt) sphTxt.textContent = formatDiopter(p1);
         if (cylTxt) cylTxt.textContent = formatDiopter(cyl);
         if (recTxt) recTxt.textContent = formatRecipe(p1, cyl, ax);
@@ -1970,11 +1999,13 @@
 
     // Reiniciar lecturas del examen para la misma lente incógnita
     function resetBlindExamReadings() {
+      if (frontoState.graded) return;
       frontoState.blindExam = {
         p1: null,
         axis1: null,
         p2: null,
-        prism: 0
+        prism: 0,
+        procedure: null
       };
 
       const bP1 = document.getElementById('badgeBlindP1');
@@ -1983,7 +2014,7 @@
         bP1.textContent = "Pendiente";
         bP1.dataset.state = "pending";
       }
-      if (vP1) vP1.textContent = "--- D a ---°";
+      if (vP1) vP1.textContent = "Sin registrar";
 
       const bP2 = document.getElementById('badgeBlindP2');
       const vP2 = document.getElementById('valBlindP2Txt');
@@ -1991,7 +2022,7 @@
         bP2.textContent = "Pendiente";
         bP2.dataset.state = "pending";
       }
-      if (vP2) vP2.textContent = "--- D";
+      if (vP2) vP2.textContent = "Sin registrar";
 
       updateBlindDeducedFormula();
 
@@ -2016,6 +2047,7 @@
       const a = axes[Math.floor(Math.random() * axes.length)];
 
       frontoState.blindLens = { sph: s, cyl: c, axis: a };
+      frontoState.graded = false;
       frontoState.lensLoaded = true;
       frontoState.observerFocus = [-1.25,-0.75,-0.25,0.25,0.75,1.25][Math.floor(Math.random()*6)];
       frontoState.prepared = false;
@@ -2037,13 +2069,14 @@
       FrontoAudio.playRatchet(1600);
     }
 
-    // Calificar el examen de 2 lecturas del alumno según norma ISO 8598 e ISO 21987
+    // Calificar las 2 lecturas y el procedimiento del alumno
     function checkBlindMeasurement() {
-      if (!frontoState.blindLens) return;
+      if (!frontoState.blindLens || frontoState.graded) return;
       const resBox = document.getElementById('blindResultBox');
       if (!resBox) return;
 
-      const p1User = frontoState.blindExam.p1;
+      const exam = frontoState.blindExam;
+      const p1User = exam.p1;
       const axUser = frontoState.blindExam.axis1;
       const p2User = frontoState.blindExam.p2;
 
@@ -2058,7 +2091,7 @@
           </div>
           <p>Para obtener la graduación completa necesitás registrar ambas lecturas:</p>
           <ul class="trans-steps">
-            <li>${p1User === null ? '<strong class="state-bad">Pendiente:</strong> 1ª Lectura (P1 y eje).' : '<strong class="state-ok">Registrada:</strong> 1ª Lectura (' + formatDiopter(p1User) + ' a ' + axUser + '°)'}</li>
+            <li>${p1User === null ? '<strong class="state-bad">Pendiente:</strong> 1ª Lectura (P1 y eje).' : '<strong class="state-ok">Registrada:</strong> 1ª Lectura (' + formatDiopter(p1User) + ' a ' + normAxis(axUser) + '°)'}</li>
             <li>${p2User === null ? '<strong class="state-bad">Pendiente:</strong> 2ª Lectura (P2).' : '<strong class="state-ok">Registrada:</strong> 2ª Lectura (' + formatDiopter(p2User) + ')'}</li>
           </ul>
           <p>Girá los tambores para enfocar cada meridiano y registrá ambos focos antes de calificar.</p>
@@ -2075,7 +2108,7 @@
       // Forma transpuesta (cilindro positivo o lectura inversa)
       const p1Trans = p2Direct;
       const p2Trans = p1Direct;
-      const axTrans = (target.axis + 90) % 180;
+      const axTrans = normAxis(target.axis + 90);
       const cylTrans = -target.cyl;
 
       function getMinAngleDiff(a, b) {
@@ -2094,7 +2127,7 @@
       const axTarget = isTransposed ? axTrans : axDirect;
       const cylTarget = isTransposed ? cylTrans : cylDirect;
 
-      const cylUser = Math.round((p2User - p1User) * 100) / 100;
+      const cylUser = p2User - p1User;
       const diffP1 = Math.abs(p1User - p1Target);
       const diffP2 = Math.abs(p2User - p2Target);
       const diffCyl = Math.abs(cylUser - cylTarget);
@@ -2103,8 +2136,8 @@
       const prismUser = frontoState.blindExam.prism;
       const isSpherical = Math.abs(target.cyl) < 0.1;
 
-      // Tolerancias ópticas según norma ISO 8598 e ISO 21987
-      const powerTol = 0.25;
+      // Tolerancias propias del ejercicio: un paso del tambor en potencia.
+      const powerTol = 0.125;
       const axisTol = isSpherical ? 180 : (Math.abs(target.cyl) <= 0.5 ? 8 : (Math.abs(target.cyl) <= 1.5 ? 4 : 2));
       const prismTol = 0.50; // Tolerancia de centrado (0.5Δ)
 
@@ -2114,16 +2147,23 @@
       const passAx = isSpherical || diffAx <= axisTol;
       const passCenter = prismUser <= prismTol;
 
-      const totalChecks = isSpherical ? 4 : 5;
-      const passedChecks = (passP1 ? 1 : 0) + (passP2 ? 1 : 0) + (passCyl ? 1 : 0) + (passCenter ? 1 : 0) + (!isSpherical && passAx ? 1 : 0);
+      const procedure = exam.procedure;
+      const steps = [procedure.zero, procedure.ocular, procedure.clamp];
+      const totalChecks = (isSpherical ? 4 : 5) + steps.length;
+      const passedChecks = (passP1 ? 1 : 0) + (passP2 ? 1 : 0) + (passCyl ? 1 : 0) + (passCenter ? 1 : 0) + (!isSpherical && passAx ? 1 : 0) + steps.filter(Boolean).length;
       const allPassed = passedChecks === totalChecks;
       const feedback = [];
       if (!passP1) feedback.push('Revisá el foco del primer meridiano.');
       if (!passP2 || !passCyl) feedback.push('Volvé a enfocar el meridiano perpendicular y compará P2 con P1.');
       if (!passAx) feedback.push('Revisá la orientación del indicador antes de registrar P1.');
       if (!passCenter) feedback.push('Centrá la lente antes de capturar P1. El compensador modifica la imagen, pero el centrado se evalúa sobre la lente.');
+      if (!procedure.zero) feedback.push('Antes de medir, retirá la lente, enfocá la retícula y comprobá el cero.');
+      if (!procedure.ocular) feedback.push('Enfocá el ocular: con la retícula borrosa la lectura no es confiable.');
+      if (!procedure.clamp) feedback.push('Bajá la pinza después de centrar para que la lente no se mueva entre lecturas.');
       if (isSpherical) feedback.push('En esta lente esférica coinciden P1 y P2. El eje es indiferente.');
 
+      frontoState.graded = true;
+      if (allPassed) completeStudyStep(frontoState.practiceMode === 'blind' ? 'exam' : 'guided');
       resBox.style.display = 'flex';
       resBox.dataset.result = allPassed ? 'pass' : 'fail';
       if (allPassed) {
@@ -2135,7 +2175,7 @@
 
       resBox.innerHTML = `
         <div class="blind-result-head">
-          <span class="${allPassed ? 'state-ok' : 'state-bad'}">${allPassed ? 'Examen de graduación aprobado' : 'Examen fuera de tolerancia'}</span>
+          <span class="${allPassed ? 'state-ok' : 'state-bad'}">${allPassed ? 'Medición aprobada' : 'Medición por corregir'}</span>
           <span class="blind-result-score ${allPassed ? 'state-ok' : 'state-bad'}">Puntuación: ${Math.round((passedChecks / totalChecks) * 100)}%</span>
         </div>
 
@@ -2144,7 +2184,7 @@
           ${isTransposed ? '<span class="state-warn"> (Mediste en forma transpuesta)</span>' : ''}
         </div>
 
-        <p>Tolerancias del ejercicio. ${feedback.join(' ')}</p>
+        ${feedback.length ? '<ul class="exam-feedback"><li>' + feedback.join('</li><li>') + '</li></ul>' : ''}
         <div class="blind-audit-wrap">
           <table class="blind-audit-table">
             <thead>
@@ -2161,47 +2201,54 @@
                 <td data-label="Parámetro"><strong>1ª Lectura (P1)</strong></td>
                 <td data-label="Tu medición" class="rx-mono state-m1">${formatDiopter(p1User)}</td>
                 <td data-label="Valor real" class="rx-mono">${formatDiopter(p1Target)}</td>
-                <td data-label="Tolerancia">±${powerTol.toFixed(2)} D</td>
-                <td data-label="Veredicto">${passP1 ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + (p1User - p1Target > 0 ? '+' : '') + (p1User - p1Target).toFixed(2) + ' D</span>'}</td>
+                <td data-label="Tolerancia">±${formatNumber(powerTol, 3)} D</td>
+                <td data-label="Veredicto">${passP1 ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + formatDiopter(p1User - p1Target) + '</span>'}</td>
               </tr>
               <tr>
                 <td data-label="Parámetro"><strong>2ª Lectura (P2)</strong></td>
                 <td data-label="Tu medición" class="rx-mono state-m2">${formatDiopter(p2User)}</td>
                 <td data-label="Valor real" class="rx-mono">${formatDiopter(p2Target)}</td>
-                <td data-label="Tolerancia">±${powerTol.toFixed(2)} D</td>
-                <td data-label="Veredicto">${passP2 ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + (p2User - p2Target > 0 ? '+' : '') + (p2User - p2Target).toFixed(2) + ' D</span>'}</td>
+                <td data-label="Tolerancia">±${formatNumber(powerTol, 3)} D</td>
+                <td data-label="Veredicto">${passP2 ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + formatDiopter(p2User - p2Target) + '</span>'}</td>
               </tr>
               <tr>
                 <td data-label="Parámetro"><strong>Cilindro (P2−P1)</strong></td>
                 <td data-label="Tu medición" class="rx-mono state-cmd">${formatDiopter(cylUser)}</td>
                 <td data-label="Valor real" class="rx-mono">${formatDiopter(cylTarget)}</td>
-                <td data-label="Tolerancia">±${powerTol.toFixed(2)} D</td>
-                <td data-label="Veredicto">${passCyl ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + (cylUser - cylTarget > 0 ? '+' : '') + (cylUser - cylTarget).toFixed(2) + ' D</span>'}</td>
+                <td data-label="Tolerancia">±${formatNumber(powerTol, 3)} D</td>
+                <td data-label="Veredicto">${passCyl ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Desvío: ' + formatDiopter(cylUser - cylTarget) + '</span>'}</td>
               </tr>
               <tr>
                 <td data-label="Parámetro"><strong>Eje transportador</strong></td>
-                <td data-label="Tu medición" class="rx-mono state-ok">${axUser}°</td>
-                <td data-label="Valor real" class="rx-mono">${isSpherical ? 'N/A' : axTarget + '°'}</td>
+                <td data-label="Tu medición" class="rx-mono state-ok">${normAxis(axUser)}°</td>
+                <td data-label="Valor real" class="rx-mono">${isSpherical ? 'N/A' : normAxis(axTarget) + '°'}</td>
                 <td data-label="Tolerancia">${isSpherical ? 'N/A' : '±' + axisTol + '°'}</td>
                 <td data-label="Veredicto">${passAx ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Error: ' + diffAx + '°</span>'}</td>
               </tr>
               <tr>
                 <td data-label="Parámetro"><strong>Centrado óptico</strong></td>
-                <td data-label="Tu medición" class="rx-mono">${prismUser.toFixed(2)} Δ</td>
-                <td data-label="Valor real" class="rx-mono">0.00 Δ</td>
-                <td data-label="Tolerancia">≤ ${prismTol.toFixed(2)} Δ</td>
-                <td data-label="Veredicto">${passCenter ? '<span class="state-ok">Impecable</span>' : '<span class="state-bad">Descentrada (' + prismUser.toFixed(2) + 'Δ)</span>'}</td>
+                <td data-label="Tu medición" class="rx-mono">${formatNumber(prismUser)} Δ</td>
+                <td data-label="Valor real" class="rx-mono">0,00 Δ</td>
+                <td data-label="Tolerancia">≤ ${formatNumber(prismTol)} Δ</td>
+                <td data-label="Veredicto">${passCenter ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Descentrada (' + formatNumber(prismUser) + ' Δ)</span>'}</td>
               </tr>
+              ${[['Cero comprobado', procedure.zero], ['Ocular enfocado', procedure.ocular], ['Pinza bajada', procedure.clamp]].map(([name, ok]) => `
+              <tr>
+                <td data-label="Parámetro"><strong>${name}</strong></td>
+                <td data-label="Tu medición">${ok ? 'Sí' : 'No'}</td>
+                <td data-label="Valor real">Sí</td>
+                <td data-label="Tolerancia">Procedimiento</td>
+                <td data-label="Veredicto">${ok ? '<span class="state-ok">Correcto</span>' : '<span class="state-bad">Falta</span>'}</td>
+              </tr>`).join('')}
             </tbody>
           </table>
         </div>
 
         <p>
-          ${allPassed
-            ? '<strong>Dictamen oficial:</strong> Lente aprobada para biselado y montaje según normas internacionales de laboratorio oftálmico.'
-            : '<strong>Consejo de taller:</strong> Centrá la cruceta antes de tomar P1 y girá el tambor hasta lograr nitidez máxima en cada familia de líneas.'}
+          Las tolerancias son las de este ejercicio y no reemplazan un control según norma. Como la receta ya está a la vista, cargá otra lente para volver a medir.
         </p>
       `;
+      drawFrontoCanvas();
     }
 
     // Funciones del Prisma Compensador de Risley (0 a 20Δ)
@@ -2225,7 +2272,7 @@
       const inp = document.getElementById('risleyPowerInput');
       const txt = document.getElementById('risleyPowerVal');
       if (inp) inp.value = frontoState.risleyPower;
-      if (txt) txt.textContent = `${frontoState.risleyPower.toFixed(1)} Δ`;
+      if (txt) txt.textContent = `${formatNumber(frontoState.risleyPower, 1)} Δ`;
       FrontoAudio.playRisleyClick();
       drawFrontoCanvas();
     }
@@ -2336,7 +2383,7 @@
       drawFrontoCanvas();
     }
 
-    function setFrontoTutorialStep(stepNum, open = true) {
+    function setFrontoTutorialStep(stepNum) {
       frontoState.step = stepNum;
       const instructions = guideForTarget();
       document.querySelectorAll('.fronto-step-btn').forEach((btn, idx) => {
@@ -2345,12 +2392,18 @@
         btn.title = instructions[idx];
       });
       document.getElementById('frontoStepExplanation').textContent = instructions[stepNum - 1];
-      if (open && !isFrontoGuideOpen) toggleFrontoTutorialGuide();
+    }
+
+    // En la demostración, tocar un paso lo ejecuta; en práctica guiada solo muestra su instrucción.
+    function goToFrontoStep(stepNum) {
+      stopFrontoDemo();
+      setFrontoTutorialStep(stepNum);
+      showFrontoStep();
     }
 
     function toggleBenchLens() {
       if (frontoState.clamped) toggleFrontoClamp();
-      if (!frontoState.lensLoaded) frontoState.prepared = Math.abs(frontoState.eyepiecePower-frontoState.observerFocus) < 0.13 && frontoState.power === 0;
+      if (!frontoState.lensLoaded) frontoState.prepared = isOcularFocused() && frontoState.power === 0;
       frontoState.lensLoaded = !frontoState.lensLoaded;
       frontoState.marked = false;
       drawFrontoCanvas();
@@ -2359,7 +2412,6 @@
     function showFrontoStep() {
       if (frontoState.practiceMode !== 'demo') return;
       const step = frontoState.step;
-      if (!isFrontoGuideOpen) toggleFrontoTutorialGuide();
       frontoState.lensLoaded = step !== 1;
       if (step === 1) {
         if (frontoState.clamped) toggleFrontoClamp();
@@ -2370,7 +2422,9 @@
         centerFrontoLens();
         toggleFrontoClamp();
       } else {
-        if (step >= 4) alignFrontoAxis();
+        // Paso 3: eje casi alineado, para que se vean los trazos partidos que corrige el paso 4.
+        if (step === 3) setFrontoAxis(state.axis - 8);
+        else alignFrontoAxis();
         setFrontoDrum(step === 5 ? state.sphere + state.cyl : state.sphere);
       }
       drawFrontoCanvas();
@@ -2490,8 +2544,8 @@
       if (Math.abs(prism.baseX) > 0.005) direction.push(prism.baseX > 0 ? right : left);
       if (Math.abs(prism.baseY) > 0.005) direction.push(prism.baseY > 0 ? 'superior' : 'inferior');
       const residual = Math.hypot(prism.residualX, prism.residualY);
-      document.getElementById('frontoPrismTxt').textContent = 'Lente ' + prism.magnitude.toFixed(2) + ' Δ ' + direction.join(' / ') +
-        (frontoState.risleyActive ? ' · Residual ' + residual.toFixed(2) + ' Δ' : '');
+      document.getElementById('frontoPrismTxt').textContent = 'Lente ' + formatNumber(prism.magnitude) + ' Δ ' + direction.join(' / ') +
+        (frontoState.risleyActive ? ' · Residual ' + formatNumber(residual) + ' Δ' : '');
 
       // 8. Cálculos ópticos de enfoque
       const drum = frontoState.power;
@@ -2530,7 +2584,7 @@
           frontoCtx.strokeStyle = assist && defocus < 0.06 ? '#fff' : light;
           frontoCtx.globalAlpha = Math.min(1, effectiveLum / (1 + 0.3 * defocus));
           frontoCtx.lineWidth = thickness * r / 120;
-          frontoCtx.filter = 'blur(' + Math.min(16, ocularBlur + 2.8 * defocus) + 'px)';
+          frontoCtx.filter = 'blur(' + Math.min(16, ocularBlur + 4.5 * defocus) + 'px)';
           for (const off of offsets) {
             const offset = off * r;
             const split = Math.max(-12, Math.min(12, shear * 5));
@@ -2584,9 +2638,9 @@
         frontoCtx.stroke();
 
         frontoCtx.font = 'bold 11px monospace';
-        frontoCtx.textAlign = 'left';
-        frontoCtx.textBaseline = 'bottom';
-        frontoCtx.fillText(`${idx + 1}Δ`, cx + ringR + 3, cy - 2);
+        frontoCtx.textAlign = 'right';
+        frontoCtx.textBaseline = 'top';
+        frontoCtx.fillText(`${idx + 1}Δ`, cx + ringR - 3, cy + 4);
       });
 
       // Medias divisiones hasta 2 Δ.
@@ -2613,16 +2667,14 @@
 
       // Cuadrantes prismáticos
       frontoCtx.font = '900 10px system-ui';
-      frontoCtx.textAlign = 'center';
-      frontoCtx.textBaseline = 'top';
-      frontoCtx.fillText('B.S.', cx, cy - r * 0.92);
-      frontoCtx.textBaseline = 'bottom';
-      frontoCtx.fillText('B.I.', cx, cy + r * 0.92);
-      frontoCtx.textAlign = 'left';
+      const capital = word => word[0].toUpperCase() + word.slice(1, 3);
       frontoCtx.textBaseline = 'middle';
-      frontoCtx.fillText(left.slice(0,3), cx - r * 0.93, cy - 8);
-      frontoCtx.textAlign = 'right';
-      frontoCtx.fillText(right.slice(0,3), cx + r * 0.93, cy - 8);
+      frontoCtx.textAlign = 'left';
+      frontoCtx.fillText('B.S.', cx + 5, cy - r * 0.63);
+      frontoCtx.fillText('B.I.', cx + 5, cy + r * 0.63);
+      frontoCtx.textAlign = 'center';
+      frontoCtx.fillText(capital(left), cx - r * 0.63, cy - 9);
+      frontoCtx.fillText(capital(right), cx + r * 0.63, cy - 9);
 
       // Transportador perimetral de grados (TABO 0° a 180°)
       const dialR = r * 0.94;
@@ -2655,7 +2707,9 @@
           frontoCtx.textAlign = 'center';
           frontoCtx.textBaseline = 'middle';
           const txtR = dialR - 18;
-          frontoCtx.fillText(`${deg}°`, cx + txtR * Math.cos(rad), cy - txtR * Math.sin(rad));
+          // Los rótulos de los ejes principales se corren para no quedar tachados por la cruz.
+          const nudgeX = deg === 90 ? 13 : 0, nudgeY = deg === 0 ? -9 : 0;
+          frontoCtx.fillText(`${deg}°`, cx + txtR * Math.cos(rad) + nudgeX, cy - txtR * Math.sin(rad) + nudgeY);
         }
       }
 
@@ -2803,7 +2857,7 @@
         frontoDrumCtx.stroke();
 
         if (isWhole || (isHalf && Math.abs(theta) < 0.4)) {
-          const numStr = d > 0 ? `+${d.toFixed(2)}` : (d < 0 ? `−${Math.abs(d).toFixed(2)}` : `0.00`);
+          const numStr = signedPower(d);
           frontoDrumCtx.fillStyle = d > 0 ? "#dc2626" : (d < 0 ? "#0f172a" : "#16a34a");
           frontoDrumCtx.font = `${isWhole ? '900 13px' : 'bold 10px'} system-ui, monospace`;
           frontoDrumCtx.textAlign = 'left';
@@ -2827,7 +2881,10 @@
       frontoDrumCtx.shadowColor = '#ef4444';
       frontoDrumCtx.shadowBlur = 4;
       frontoDrumCtx.beginPath();
+      // La línea se interrumpe en la columna de números para no tachar la lectura.
       frontoDrumCtx.moveTo(winX, cy);
+      frontoDrumCtx.lineTo(cx, cy);
+      frontoDrumCtx.moveTo(winX + winW - 12, cy);
       frontoDrumCtx.lineTo(winX + winW, cy);
       frontoDrumCtx.stroke();
 
@@ -2841,16 +2898,21 @@
       const first = exam.p1 === null;
       const complete = exam.p2 !== null;
       document.getElementById('mobilePower').textContent = current;
-      document.getElementById('mobileAxis').textContent = frontoState.axis + '°';
-      document.getElementById('blindMyReadTxt').textContent = current + ' a ' + frontoState.axis + '°';
+      document.getElementById('mobileAxis').textContent = normAxis(frontoState.axis) + '°';
+      frontoDrumCanvas.setAttribute('aria-valuenow', frontoState.power);
+      frontoDrumCanvas.setAttribute('aria-valuetext', current);
+      document.getElementById('blindMyReadTxt').textContent = current + ' a ' + normAxis(frontoState.axis) + '°';
       document.querySelectorAll('#view-lensometer .fronto-pill-btn, #view-lensometer .fronto-mode-btn, #view-lensometer .target-btn').forEach(button => {
         button.setAttribute('aria-pressed', button.classList.contains('active'));
       });
       const capture = document.getElementById('captureNext');
       capture.disabled = !frontoState.lensLoaded;
-      capture.textContent = first ? 'Registrar P1 y eje' : complete ? 'Calificar lecturas' : 'Registrar P2';
-      document.getElementById('btnRecordP1').disabled = !frontoState.lensLoaded;
-      document.getElementById('btnRecordP2').disabled = !frontoState.lensLoaded || first;
+      const graded = frontoState.graded;
+      capture.textContent = graded ? 'Nueva lente' : first ? 'Registrar P1 y eje' : complete ? 'Calificar lecturas' : 'Registrar P2';
+      document.getElementById('btnRecordP1').disabled = !frontoState.lensLoaded || graded;
+      document.getElementById('btnRecordP2').disabled = !frontoState.lensLoaded || first || graded;
+      document.getElementById('btnGradeBlindExam').disabled = graded;
+      document.getElementById('btnResetReadings').disabled = graded;
       document.getElementById('btnFrontoMark').disabled = !frontoState.clamped || !frontoState.lensLoaded;
       document.getElementById('btnClampToggle').disabled = !frontoState.lensLoaded;
       document.getElementById('loadLens').textContent = frontoState.lensLoaded ? 'Retirar lente' : 'Colocar lente';
@@ -2860,7 +2922,7 @@
         message = complete ? 'Lecturas registradas. Podés calificarlas o repetir una captura.' :
           first ? 'Observá el primer foco y registrá la potencia y el eje.' : 'P1 guardada. Buscá el segundo foco y registrá P2.';
         if (mode === 'guided' && frontoState.hint) {
-          if (Math.abs(frontoState.eyepiecePower - frontoState.observerFocus) > 0.12) message = 'Enfocá primero la retícula con el ocular.';
+          if (!isOcularFocused()) message = 'Enfocá primero la retícula con el ocular.';
           else if (measurePrism(opt).magnitude > 0.5) message = 'La mira está desplazada. Mové la lente para centrarla.';
           else if (first) message = isSplit && frontoState.targetType !== 'dots' ? guideForTarget()[3] : d1 < 0.06 ? 'Primer meridiano en foco. Registrá P1 y eje.' : guideForTarget()[2];
           else if (!complete) {
@@ -2869,7 +2931,8 @@
           }
         }
       }
-      if (mode !== 'demo' && first && !frontoState.prepared && !frontoState.hint) message = 'Antes de medir, retirá la lente, enfocá la retícula desde el lado positivo y comprobá el cero del tambor.';
+      if (mode !== 'demo' && first && !frontoState.prepared && !frontoState.hint) message = 'Antes de medir: retirá la lente, enfocá la retícula desde el lado positivo, comprobá el cero y volvé a colocarla. Después centrala y bajá la pinza.';
+      if (mode !== 'demo' && graded) message = 'Medición calificada. Cargá otra lente para seguir practicando.';
       if (!frontoState.lensLoaded) message = 'Banco sin lente. Enfocá la retícula con el ocular y las miras con el tambor. Comprobá la lectura de cero.';
       const alert = document.getElementById('frontoStatusAlert');
       if (alert.textContent !== message) alert.textContent = message;
@@ -2881,18 +2944,30 @@
       const axEl = document.getElementById('calcAxisTxt');
       const recEl = document.getElementById('calcRecipeTxt');
 
-      if (p1El) p1El.textContent = formatDiopter(opt.p1);
-      if (p2El) p2El.textContent = formatDiopter(opt.p2);
-      if (cylEl) cylEl.textContent = formatDiopter(opt.p2 - opt.p1);
-      if (axEl) axEl.textContent = `${opt.axis}°`;
-      if (recEl) recEl.textContent = formatRecipe(opt.p1, opt.p2 - opt.p1, opt.axis);
+      // En la demostración cada valor aparece recién cuando se enfoca o se alinea.
+      if (mode !== 'demo') return;
+      const read = frontoState.demoRead;
+      const key = [opt.sph, opt.cyl, opt.axis].join();
+      if (frontoState.lensLoaded && read.key !== key) Object.assign(read, { key, p1: false, axis: false, p2: false });
+      if (frontoState.lensLoaded) {
+        if (Math.abs(frontoState.power - opt.p1) < 0.06) read.p1 = true;
+        if (read.p1 && !isSplit) read.axis = true;
+        if (read.p1 && Math.abs(frontoState.power - opt.p2) < 0.06) read.p2 = true;
+      }
+      const lens = state, second = lens.sphere + lens.cyl;
+      const pending = 'sin leer';
+      p1El.textContent = read.p1 ? formatDiopter(lens.sphere) : pending;
+      p2El.textContent = read.p2 ? formatDiopter(second) : pending;
+      cylEl.textContent = read.p2 ? formatDiopter(lens.cyl) : pending;
+      axEl.textContent = lens.cyl === 0 ? 'indiferente' : read.axis ? `${normAxis(lens.axis)}°` : pending;
+      recEl.textContent = read.p1 && read.axis && read.p2 ? formatRecipe(lens.sphere, lens.cyl, lens.axis) : 'completá las dos lecturas';
     }
 
-    function formatDialPower(value) {
-      return value.toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:3, signDisplay:'exceptZero'}) + ' D';
-    }
+    const formatDialPower = formatDiopter;
+
     function captureNextReading() {
-      if (frontoState.blindExam.p1 === null) recordBlindReading1();
+      if (frontoState.graded) generateNewBlindLens();
+      else if (frontoState.blindExam.p1 === null) recordBlindReading1();
       else if (frontoState.blindExam.p2 === null) recordBlindReading2();
       else {
         checkBlindMeasurement();
@@ -2917,8 +2992,14 @@
       ctx.fillRect(111,table,80,4);
       if (frontoState.lensLoaded) {
         ctx.fillStyle = '#b3e8db';
-        ctx.beginPath();ctx.moveTo(144,y-27);ctx.quadraticCurveTo(127,y,144,y+27);
-        ctx.quadraticCurveTo(157,y,144,y-27);ctx.fill();
+        // Perfil según la receta; en las prácticas se dibuja neutro para no revelar el signo.
+        const opt = getActiveLensOptics();
+        const strongest = Math.abs(opt.p2) > Math.abs(opt.p1) ? opt.p2 : opt.p1;
+        const bend = frontoState.practiceMode === 'demo' ? Math.sign(strongest) * Math.min(1, 0.45 + Math.abs(strongest) / 8) : 0;
+        const edge = bend < 0 ? 9 : bend > 0 ? 1 : 4;
+        const middle = edge + bend * 14;
+        ctx.beginPath();ctx.moveTo(144-edge,y-27);ctx.quadraticCurveTo(144-middle,y,144-edge,y+27);
+        ctx.lineTo(144+edge,y+27);ctx.quadraticCurveTo(144+middle,y,144+edge,y-27);ctx.closePath();ctx.fill();
         if (frontoState.lensMode !== 'unmounted') {
           ctx.strokeStyle = '#d39e62';ctx.lineWidth = 3;
           ctx.beginPath();ctx.moveTo(144,y-27);ctx.lineTo(180,y-26);ctx.lineTo(195,y-20);ctx.stroke();
@@ -2961,7 +3042,7 @@
       const inp = document.getElementById('frontoAxisInput');
       if (inp) inp.value = frontoState.axis;
       const valEl = document.getElementById('frontoAxisVal');
-      if (valEl) valEl.textContent = `${frontoState.axis}°`;
+      if (valEl) valEl.textContent = `${normAxis(frontoState.axis)}°`;
 
       if (Math.abs(frontoState.axis - oldAxis) >= 1) {
         FrontoAudio.playRatchet(1700);
@@ -3020,13 +3101,19 @@
 
     function resetFrontoControls() {
       stopFrontoDemo();
-      if (frontoState.practiceMode !== 'demo') resetBlindExamReadings();
+      if (frontoState.practiceMode !== 'demo') {
+        // La lente conserva su descentrado: reiniciar no debe centrarla por el alumno.
+        if (frontoState.graded) return generateNewBlindLens();
+        resetBlindExamReadings();
+      } else {
+        frontoState.shiftX = 0;
+        frontoState.shiftY = 0;
+        frontoState.demoRead.key = '';
+      }
       frontoState.lensLoaded = true;
       frontoState.prepared = false;
       frontoState.power = 0;
       frontoState.axis = 0;
-      frontoState.shiftX = 0;
-      frontoState.shiftY = 0;
       frontoState.marked = false;
       frontoState.eyepiecePower = 0;
       frontoState.clamped = false;
@@ -3065,6 +3152,13 @@
         const delta = e.deltaY < 0 ? 0.125 : -0.125;
         stepFrontoDrum(delta);
       }, { passive: false });
+
+      frontoDrumCanvas.addEventListener('keydown', event => {
+        const step = { ArrowUp: 0.125, ArrowRight: 0.125, ArrowDown: -0.125, ArrowLeft: -0.125, PageUp: 1, PageDown: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        stepFrontoDrum(step);
+      });
 
       // Arrastre con ratón
       frontoDrumCanvas.addEventListener('mousedown', (e) => {
@@ -3112,6 +3206,15 @@
     // 2) Zona interior (r < 0.68): Desplazamiento y centrado físico de la lente
     const ocularElem = document.getElementById('frontoOcularElem');
     if (ocularElem) {
+      frontoCanvas.addEventListener('keydown', event => {
+        const move = { ArrowUp: [0, -0.25], ArrowDown: [0, 0.25], ArrowLeft: [-0.25, 0], ArrowRight: [0.25, 0] }[event.key];
+        const turn = { '+': 1, '-': -1 }[event.key];
+        if (!move && !turn) return;
+        event.preventDefault();
+        if (move) shiftFrontoLens(...move);
+        else stepFrontoAxis(turn);
+      });
+
       ocularElem.addEventListener('mousedown', (e) => {
         const rect = ocularElem.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
@@ -3297,124 +3400,30 @@
         if (demoIndex === 5) {
           triggerPhysicalMarking();
           stopFrontoDemo();
+          completeStudyStep('demo');
           button.textContent = 'Repetir demostración';
         } else {
           button.textContent = 'Pausar demostración';
-          demoTimer = setTimeout(advance, 2600);
+          // Tiempo proporcional al texto: unos 16 caracteres por segundo más una pausa para mirar.
+          demoTimer = setTimeout(advance, 3000 + guideForTarget()[demoIndex - 1].length * 60);
         }
       }
       advance();
     }
 
-    // --- MODO EXAMEN / QUIZ ---
-    const quizState = {
-      score: 0,
-      total: 0,
-      currentRecipe: null,
-      currentQuestion: null,
-      correctIndex: 0
-    };
-
-    function generateRandomQuizQuestion() {
-      // Generar receta al azar
-      const sphs = [-4.0, -3.0, -2.0, -1.0, 0, 1.0, 2.0, 3.0];
-      const cyls = [-3.0, -2.0, -1.0, 0, 1.0, 2.0];
-      const axes = [10, 30, 45, 90, 120, 135, 180];
-
-      const s = sphs[Math.floor(Math.random() * sphs.length)];
-      const c = cyls[Math.floor(Math.random() * cyls.length)];
-      const a = axes[Math.floor(Math.random() * axes.length)];
-
-      quizState.currentRecipe = { sph: s, cyl: c, axis: a };
-      document.getElementById('quizRecipeCode').textContent = formatRecipe(s, c, a);
-
-      const optics = calculateOptics(s, c, a);
-      const correctVice = optics.diagnosis.startsWith('Emétrope') ? 'Emétrope' : optics.diagnosis;
-
-      const allVices = [
-        "Miopía Simple",
-        "Hipermetropía Simple",
-        "Astigmatismo Miópico Simple",
-        "Astigmatismo Hipermetrópico Simple",
-        "Astigmatismo Miópico Compuesto",
-        "Astigmatismo Hipermetrópico Compuesto",
-        "Astigmatismo Mixto",
-        "Emétrope"
-      ];
-
-      // Armar 4 opciones
-      const distractors = allVices.filter(v => v !== correctVice).sort(() => Math.random() - 0.5).slice(0, 3);
-      const options = [correctVice, ...distractors].sort(() => Math.random() - 0.5);
-      quizState.correctIndex = options.indexOf(correctVice);
-
-      document.getElementById('quizQuestionText').textContent = "¿Qué vicio de refracción presenta el paciente según esta receta?";
-
-      const container = document.getElementById('quizOptionsContainer');
-      container.innerHTML = "";
-      options.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.className = "quiz-opt-btn";
-        btn.textContent = `${String.fromCharCode(65 + idx)}) ${optText}`;
-        btn.onclick = () => answerQuiz(idx, btn, correctVice);
-        container.appendChild(btn);
-      });
-
-      const fb = document.getElementById('quizFeedbackBox');
-      fb.style.display = 'none';
-      delete fb.dataset.result;
-      document.getElementById('quizLoadBtn').hidden = true;
-      document.getElementById('quizNextBtn').hidden = true;
-    }
-
-    function answerQuiz(selectedIndex, clickedBtn, correctText) {
-      const isCorrect = selectedIndex === quizState.correctIndex;
-      quizState.total++;
-      if (isCorrect) quizState.score++;
-
-      const pct = Math.round((quizState.score / quizState.total) * 100);
-      document.getElementById('quizScore').textContent = `Puntaje: ${quizState.score} / ${quizState.total} (${pct}%)`;
-
-      const buttons = document.querySelectorAll('.quiz-opt-btn');
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (idx === quizState.correctIndex) btn.classList.add('correct');
-        else if (idx === selectedIndex) btn.classList.add('wrong');
-      });
-
-      const feedback = document.getElementById('quizFeedbackBox');
-      feedback.style.display = 'block';
-      feedback.dataset.result = isCorrect ? 'correct' : 'wrong';
-      if (isCorrect) {
-        feedback.innerHTML = `<strong class="state-ok">Respuesta correcta.</strong> Corresponde a <em>${correctText}</em>.`;
-      } else {
-        feedback.innerHTML = `<strong class="state-bad">Respuesta incorrecta.</strong> La opción correcta es <em>${correctText}</em>.`;
-      }
-
-      const { sph, cyl, axis } = quizState.currentRecipe;
-      const optics = calculateOptics(sph, cyl, axis);
-      const reasoning = document.createElement('p');
-      reasoning.textContent = `M1 (esfera) = ${formatDiopter(optics.p1)}. M2 (esfera + cilindro) = ${formatDiopter(optics.p2)}. ${optics.explanation}`;
-      feedback.appendChild(reasoning);
-
-      document.getElementById('quizLoadBtn').hidden = false;
-      document.getElementById('quizNextBtn').hidden = false;
-    }
-
-    function loadQuizRecipeIntoSimulator() {
-      if (!quizState.currentRecipe) return;
-      applyPreset(quizState.currentRecipe.sph, quizState.currentRecipe.cyl, quizState.currentRecipe.axis);
-      switchMainTab('eye');
-    }
-
     // --- INICIALIZACIÓN ---
     window.addEventListener('DOMContentLoaded', () => {
       document.body.dataset.activeTab = 'eye';
+      restoreSession();
       updateUI();
-      generateRandomQuizQuestion();
       document.body.dataset.frontoMode = 'demo';
       setEyepieceCalib(frontoState.observerFocus);
-      setFrontoTutorialStep(1, false);
+      setFrontoDrum(0);
+      setFrontoAxis(0);
+      setFrontoTutorialStep(1);
       updateMobileFloatingBtn();
+      startStudy();
+      eye3d.start();
     });
 
     window.addEventListener('scroll', updateMobileFloatingBtn, { passive: true });
@@ -3430,9 +3439,11 @@
     });
   </script>
 
+  <script src="estudio.js"></script>
+
   <button type="button" class="mobile-floating-grad-btn" id="mobileFloatingGradBtn" onclick="openMobileGraduation()" title="Modificar graduación">
     <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="1.5" fill="currentColor"/><circle cx="15" cy="12" r="1.5" fill="currentColor"/><circle cx="11" cy="18" r="1.5" fill="currentColor"/></svg>
-    <span>Receta: <strong id="mobileFabRecipe">-2.50 esf · -1.75 cil × 45°</strong></span>
+    <span>Receta: <strong id="mobileFabRecipe"></strong></span>
   </button>
 </body>
 </html>
